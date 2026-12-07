@@ -18,19 +18,22 @@ class ToppingController extends Controller
     public function create(): View
     {
         $this->authorizeAdmin();
-        return view('menu.form', ['type' => 'toppings', 'title' => 'Tambah Topping', 'item' => new Topping()]);
+
+        return view('menu.form', ['type' => 'toppings', 'title' => 'Tambah Topping', 'item' => new Topping]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeAdmin();
         Topping::create($this->validated($request));
+
         return redirect()->route('menu.index')->with('success', 'Topping berhasil ditambahkan.');
     }
 
     public function edit(Topping $topping): View
     {
         $this->authorizeAdmin();
+
         return view('menu.form', ['type' => 'toppings', 'title' => 'Edit Topping', 'item' => $topping]);
     }
 
@@ -38,6 +41,7 @@ class ToppingController extends Controller
     {
         $this->authorizeAdmin();
         $topping->update($this->validated($request, $topping));
+
         return redirect()->route('menu.index')->with('success', 'Topping berhasil diperbarui.');
     }
 
@@ -45,6 +49,7 @@ class ToppingController extends Controller
     {
         $this->authorizeAdmin();
         $topping->delete();
+
         return redirect()->route('menu.index')->with('success', 'Topping berhasil dihapus.');
     }
 

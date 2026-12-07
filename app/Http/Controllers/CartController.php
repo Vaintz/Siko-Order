@@ -23,6 +23,7 @@ class CartController extends Controller
                 return null;
             }
             $unitPrice = $variant->base_price + $level->extra_price + $toppings->sum('extra_price');
+
             return ['key' => $key, 'variant' => $variant, 'level' => $level, 'toppings' => $toppings,
                 'qty' => $row['qty'], 'notes' => $row['notes'] ?? '', 'unit_price' => $unitPrice, 'subtotal' => $unitPrice * $row['qty']];
         })->filter()->values();

@@ -2,10 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Level;
-use App\Models\Topping;
 use App\Models\User;
-use App\Models\Variant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Variant;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Contracts\View\View;
 
 class VariantController extends Controller
 {
@@ -18,19 +18,22 @@ class VariantController extends Controller
     public function create(): View
     {
         $this->authorizeAdmin();
-        return view('menu.form', ['type' => 'variants', 'title' => 'Tambah Varian Mie', 'item' => new Variant()]);
+
+        return view('menu.form', ['type' => 'variants', 'title' => 'Tambah Varian Mie', 'item' => new Variant]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeAdmin();
         Variant::create($this->validated($request));
+
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil ditambahkan.');
     }
 
     public function edit(Variant $variant): View
     {
         $this->authorizeAdmin();
+
         return view('menu.form', ['type' => 'variants', 'title' => 'Edit Varian Mie', 'item' => $variant]);
     }
 
@@ -38,6 +41,7 @@ class VariantController extends Controller
     {
         $this->authorizeAdmin();
         $variant->update($this->validated($request, $variant));
+
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil diperbarui.');
     }
 
@@ -46,6 +50,7 @@ class VariantController extends Controller
         $this->authorizeAdmin();
         abort_if($variant->orderItems()->exists(), 422, 'Varian sudah digunakan pada pesanan dan tidak dapat dihapus.');
         $variant->delete();
+
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil dihapus.');
     }
 

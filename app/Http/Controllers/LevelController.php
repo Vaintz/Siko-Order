@@ -18,19 +18,22 @@ class LevelController extends Controller
     public function create(): View
     {
         $this->authorizeAdmin();
-        return view('menu.form', ['type' => 'levels', 'title' => 'Tambah Level Pedas', 'item' => new Level()]);
+
+        return view('menu.form', ['type' => 'levels', 'title' => 'Tambah Level Pedas', 'item' => new Level]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeAdmin();
         Level::create($this->validated($request));
+
         return redirect()->route('menu.index')->with('success', 'Level pedas berhasil ditambahkan.');
     }
 
     public function edit(Level $level): View
     {
         $this->authorizeAdmin();
+
         return view('menu.form', ['type' => 'levels', 'title' => 'Edit Level Pedas', 'item' => $level]);
     }
 
@@ -38,6 +41,7 @@ class LevelController extends Controller
     {
         $this->authorizeAdmin();
         $level->update($this->validated($request, $level));
+
         return redirect()->route('menu.index')->with('success', 'Level pedas berhasil diperbarui.');
     }
 
@@ -46,6 +50,7 @@ class LevelController extends Controller
         $this->authorizeAdmin();
         abort_if($level->orderItems()->exists(), 422, 'Level sudah digunakan pada pesanan dan tidak dapat dihapus.');
         $level->delete();
+
         return redirect()->route('menu.index')->with('success', 'Level pedas berhasil dihapus.');
     }
 
