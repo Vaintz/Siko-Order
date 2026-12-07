@@ -48,6 +48,7 @@
 <script>
 (() => {
     let latestOrderId = {{ $latestOrderId }};
+    let latestOrderUpdatedAt = @json($latestOrderUpdate);
     const pollUrl = @json(route('dashboard.poll'));
 
     const notify = () => {
@@ -83,6 +84,10 @@
             const data = await response.json();
             if (data.latest_order_id > latestOrderId) {
                 notify();
+                window.location.reload();
+                return;
+            }
+            if (data.latest_order_updated_at && data.latest_order_updated_at !== latestOrderUpdatedAt) {
                 window.location.reload();
             }
         } catch (error) {
