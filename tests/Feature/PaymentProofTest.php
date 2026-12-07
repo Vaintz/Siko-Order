@@ -65,7 +65,7 @@ class PaymentProofTest extends TestCase
 
         $this->get(route('orders.payment-proof.show', $order))->assertRedirect(route('login'));
 
-        $customerLikeUser = User::factory()->create(['role' => null]);
+        $customerLikeUser = User::factory()->create(['role' => 'guest']);
         $this->actingAs($customerLikeUser)
             ->get(route('orders.payment-proof.show', $order))
             ->assertForbidden();
