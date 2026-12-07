@@ -30,7 +30,10 @@
 </div>
 
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <h2 class="text-lg font-semibold">Daftar pesanan hari ini</h2>
+    <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-lg font-semibold">Daftar pesanan hari ini</h2>
+        <a href="{{ route('pos.create') }}" class="rounded-xl bg-[#762b36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#5e202a]">+ Pesanan langsung (POS)</a>
+    </div>
     <p class="text-xs text-[#746b67]">Pembaruan otomatis setiap 5 detik</p>
 </div>
 
