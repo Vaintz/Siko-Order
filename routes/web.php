@@ -1,14 +1,25 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\MenuController;
-use App\Http\Controllers\VariantController;
 use App\Http\Controllers\LevelController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OrderTrackingController;
+use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\ToppingController;
+use App\Http\Controllers\VariantController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('dashboard'));
+Route::get('/', [StorefrontController::class, 'index'])->name('storefront.index');
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+Route::patch('/keranjang/{key}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/keranjang/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+Route::get('/pesanan/{token}', [OrderTrackingController::class, 'show'])->name('orders.track');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -18,10 +29,8 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
-
     Route::resource('variants', VariantController::class)->except('show');
     Route::resource('levels', LevelController::class)->except('show');
     Route::resource('toppings', ToppingController::class)->except('show');
-
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });

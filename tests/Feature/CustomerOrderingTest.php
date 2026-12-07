@@ -1,0 +1,73 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Level;
+use App\Models\Order;
+use App\Models\Topping;
+use App\Models\Variant;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CustomerOrderingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_customer_can_view_menu_without_logging_in(): void
+    {
+        Variant::factory()->create(['name' => 'Mie Goreng', 'base_price' => 10000, 'is_available' => true]);
+        Level::factory()->create(['name' => 'Level 1', 'is_available' => true]);
+
+        $this->get(route('storefront.index'))->assertOk()->assertSee('Mie Goreng')->assertSee('Level 1');
+        $this->assertGuest();
+    }
+
+    public function test_customer_can_add_items_and_checkout_with_server_calculated_total(): void
+    {
+        $variant = Variant::factory()->create(['base_price' => 10000, 'is_available' => true]);
+        $level = Level::factory()->create(['extra_price' => 2000, 'is_available' => true]);
+        $topping = Topping::factory()->create(['extra_price' => 3000, 'is_available' => true]);
+
+        $this->post(route('cart.store'), [
+            'variant_id' => $variant->id,
+            'level_id' => $level->id,
+            'topping_ids' => [$topping->id],
+            'qty' => 2,
+        ])->assertRedirect(route('cart.index'));
+
+        $this->post(route('checkout.store'), [
+            'customer_name' => 'Pelanggan',
+            'customer_wa' => '081234567890',
+            'customer_email' => 'pelanggan@example.test',
+            'payment_method' => Order::PAYMENT_CASH_KASIR,
+        ])->assertRedirect();
+
+        $order = Order::query()->with('items')->firstOrFail();
+        $this->assertSame(36000, $order->total_amount);
+        $this->assertSame('MS-001', $order->queue_number);
+        $this->assertSame(1, $order->items->count());
+        $this->assertSame(18000, $order->items->first()->unit_price);
+        $this->assertDatabaseMissing('sessions', []);
+        $this->assertGuest();
+    }
+
+    public function test_customer_cannot_add_unavailable_menu_item(): void
+    {
+        $variant = Variant::factory()->create(['is_available' => false]);
+        $level = Level::factory()->create(['is_available' => true]);
+
+        $this->post(route('cart.store'), [
+            'variant_id' => $variant->id,
+            'level_id' => $level->id,
+            'qty' => 1,
+        ])->assertStatus(422);
+    }
+
+    public function test_tracking_page_uses_unpredictable_order_token(): void
+    {
+        $order = Order::factory()->create();
+
+        $this->get(route('orders.track', $order->order_token))->assertOk()->assertSee($order->queue_number);
+        $this->get(route('orders.track', 'invalid-token'))->assertNotFound();
+    }
+}
