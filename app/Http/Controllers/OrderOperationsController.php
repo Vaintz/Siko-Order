@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Order;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\Order;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 
 class OrderOperationsController extends Controller
 {
