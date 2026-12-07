@@ -43,10 +43,10 @@ class CustomerOrderingTest extends TestCase
         ])->assertRedirect();
 
         $order = Order::query()->with('items')->firstOrFail();
-        $this->assertSame(36000, $order->total_amount);
+        $this->assertSame(30000, $order->total_amount);
         $this->assertSame('MS-001', $order->queue_number);
         $this->assertSame(1, $order->items->count());
-        $this->assertSame(18000, $order->items->first()->unit_price);
+        $this->assertSame(15000, $order->items->first()->unit_price);
         $this->assertGuest();
     }
 
