@@ -1,18 +1,19 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\LevelController;
-use App\Http\Controllers\MenuController;
-use App\Http\Controllers\OrderOperationsController;
-use App\Http\Controllers\PosOrderController;
-use App\Http\Controllers\OrderTrackingController;
-use App\Http\Controllers\StorefrontController;
-use App\Http\Controllers\ToppingController;
-use App\Http\Controllers\VariantController;
-use Illuminate\Support\Facades\Route;
+use App\\Http\\Controllers\\Auth\\AuthenticatedSessionController;
+use App\\Http\\Controllers\\CartController;
+use App\\Http\\Controllers\\CheckoutController;
+use App\\Http\\Controllers\\DashboardController;
+use App\\Http\\Controllers\\LevelController;
+use App\\Http\\Controllers\\MenuController;
+use App\\Http\\Controllers\\OrderOperationsController;
+use App\\Http\\Controllers\\PaymentProofController;
+use App\\Http\\Controllers\\PosOrderController;
+use App\\Http\\Controllers\\OrderTrackingController;
+use App\\Http\\Controllers\\StorefrontController;
+use App\\Http\\Controllers\\ToppingController;
+use App\\Http\\Controllers\\VariantController;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::get('/', [StorefrontController::class, 'index'])->name('storefront.index');
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
@@ -22,6 +23,7 @@ Route::delete('/keranjang/{key}', [CartController::class, 'destroy'])->name('car
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/pesanan/{token}', [OrderTrackingController::class, 'show'])->name('orders.track');
+Route::post('/pesanan/{token}/bukti-pembayaran', [PaymentProofController::class, 'store'])->middleware('throttle:5,1')->name('orders.payment-proof.store');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -33,6 +35,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/pos', [PosOrderController::class, 'create'])->name('pos.create');
     Route::post('/pos', [PosOrderController::class, 'store'])->middleware('throttle:20,1')->name('pos.store');
     Route::get('/dashboard/poll', [DashboardController::class, 'poll'])->name('dashboard.poll');
+    Route::get('/pesanan/{order}/bukti-pembayaran', [PaymentProofController::class, 'show'])->name('orders.payment-proof.show');
     Route::post('/pesanan/{order}/konfirmasi-pembayaran', [OrderOperationsController::class, 'confirmPayment'])->name('orders.confirm-payment');
     Route::post('/pesanan/{order}/status/{status}', [OrderOperationsController::class, 'updateStatus'])->name('orders.status');
     Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
