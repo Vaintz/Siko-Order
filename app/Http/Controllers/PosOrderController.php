@@ -72,6 +72,9 @@ class PosOrderController extends Controller
                 ];
             }
 
+            // Lock a persistent menu row so the first order of the day is serialized too.
+            Variant::query()->orderBy('id')->lockForUpdate()->firstOrFail();
+
             $today = today();
             DB::table('orders')->whereDate('queue_date', $today)->lockForUpdate()->get(['id']);
             $lastQueue = Order::query()->whereDate('queue_date', $today)->orderByDesc('id')->value('queue_number');
