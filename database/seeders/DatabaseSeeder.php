@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Mie Lacah (Nyemek)', 'description' => 'Mie dengan kuah nyemek', 'base_price' => 10000],
             ['name' => 'Mie Kuah', 'description' => 'Mie dengan kuah', 'base_price' => 10000],
         ] as $variant) {
-            Variant::updateOrCreate(['name' => $variant['name']], $variant + ['is_available' => true]);
+            Variant::firstOrCreate(['name' => $variant['name']], $variant + ['is_available' => true]);
         }
 
         foreach ([
@@ -33,11 +33,11 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Level 4 - Kacau Lo Mah', 'extra_price' => 3000],
             ['name' => 'Level 5 - Sana E Ko', 'extra_price' => 4000],
         ] as $level) {
-            Level::updateOrCreate(['name' => $level['name']], $level + ['is_available' => true]);
+            Level::firstOrCreate(['name' => $level['name']], $level + ['is_available' => true]);
         }
 
         foreach (['Telur', 'Sosis', 'Nugget', 'Bakso'] as $name) {
-            Topping::updateOrCreate(['name' => $name], ['extra_price' => 3000, 'is_available' => true]);
+            Topping::firstOrCreate(['name' => $name], ['extra_price' => 3000, 'is_available' => true]);
         }
     }
 
