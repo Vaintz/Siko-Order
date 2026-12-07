@@ -11,6 +11,8 @@ class SalesReportController extends Controller
 {
     public function index(Request $request): View
     {
+        abort_unless($request->user()->isAdmin(), 403);
+
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
@@ -41,6 +43,8 @@ class SalesReportController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
+        abort_unless($request->user()->isAdmin(), 403);
+
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
