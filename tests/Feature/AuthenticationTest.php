@@ -23,6 +23,22 @@ class AuthenticationTest extends TestCase
         $this->get(route('dashboard'))->assertOk()->assertSee('Antrean Pesanan');
     }
 
+    public function test_inactive_staff_cannot_log_in(): void
+    {
+        User::factory()->create([
+            'email' => 'nonaktif@example.test',
+            'password' => 'secret-password',
+            'is_active' => false,
+        ]);
+
+        $this->from(route('login'))
+            ->post(route('login.store'), ['email' => 'nonaktif@example.test', 'password' => 'secret-password'])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
     public function test_invalid_credentials_do_not_authenticate_user(): void
     {
         User::factory()->create(['email' => 'kasir@example.test', 'password' => 'secret-password']);
