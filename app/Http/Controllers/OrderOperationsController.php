@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrderReceiptMail;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class OrderOperationsController extends Controller
 {
@@ -19,7 +23,24 @@ class OrderOperationsController extends Controller
 
         $order->update(['payment_status' => Order::PAYMENT_PAID]);
 
-        return back()->with('success', 'Pembayaran '.$order->queue_number.' berhasil dikonfirmasi.');
+        if (! $order->customer_email) {
+            return back()->with('success', 'Pembayaran '.$order->queue_number.' dikonfirmasi. Email pelanggan tidak tersedia, sehingga struk tidak dikirim.');
+        }
+
+        try {
+            Mail::to($order->customer_email)->send(new OrderReceiptMail($order));
+            $order->update(['receipt_sent_at' => now()]);
+
+            return back()->with('success', 'Pembayaran '.$order->queue_number.' dikonfirmasi dan struk berhasil dikirim ke email pelanggan.');
+        } catch (Throwable $exception) {
+            Log::error('Gagal mengirim struk pesanan.', [
+                'order_id' => $order->id,
+                'queue_number' => $order->queue_number,
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return back()->with('error', 'Pembayaran dikonfirmasi, tetapi email struk gagal dikirim. Periksa konfigurasi email server.');
+        }
     }
 
     public function updateStatus(Order $order, string $status): RedirectResponse
