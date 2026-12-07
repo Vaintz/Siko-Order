@@ -11,6 +11,7 @@ use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PosOrderController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\StorefrontController;
+use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\ToppingController;
 use App\Http\Controllers\VariantController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,8 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/laporan/penjualan', [SalesReportController::class, 'index'])->name('reports.sales');
+    Route::get('/laporan/penjualan/export', [SalesReportController::class, 'export'])->name('reports.sales.export');
     Route::get('/pos', [PosOrderController::class, 'create'])->name('pos.create');
     Route::post('/pos', [PosOrderController::class, 'store'])->middleware('throttle:20,1')->name('pos.store');
     Route::get('/dashboard/poll', [DashboardController::class, 'poll'])->name('dashboard.poll');
