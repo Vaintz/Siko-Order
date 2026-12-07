@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Level;
+use App\Models\Order;
+use App\Models\Topping;
+use App\Models\Variant;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class PosOrderController extends Controller
+{
+    public function create(): View
+    {
+        return view('pos.create', [
+            'variants' => Variant::query()->where('is_available', true)->orderBy('name')->get(),
+            'levels' => Level::query()->where('is_available', true)->orderBy('extra_price')->get(),
+            'toppings' => Topping::query()->where('is_available', true)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'customer_name' => ['required', 'string', 'max:150'],
+            'customer_wa' => ['nullable', 'string', 'max:30'],
+            'customer_email' => ['nullable', 'email', 'max:150'],
+            'payment_method' => ['required', Rule::in([Order::PAYMENT_CASH_KASIR, Order::PAYMENT_QRIS_KASIR])],
+            'items' => ['required', 'array', 'min:1', 'max:30'],
+            'items.*.variant_id' => ['required', 'integer', Rule::exists('variants', 'id')->where('is_available', true)],
+            'items.*.level_id' => ['required', 'integer', Rule::exists('levels', 'id')->where('is_available', true)],
+            'items.*.topping_ids' => ['nullable', 'array'],
+            'items.*.topping_ids.*' => ['integer', 'distinct', Rule::exists('toppings', 'id')->where('is_available', true)],
+            'items.*.qty' => ['required', 'integer', 'min:1', 'max:50'],
+            'items.*.notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $order = DB::transaction(function () use ($data): Order {
+            $items = [];
+            $total = 0;
+
+            foreach ($data['items'] as $row) {
+                $variant = Variant::query()->findOrFail($row['variant_id']);
+                $level = Level::query()->findOrFail($row['level_id']);
+                $toppingIds = $row['topping_ids'] ?? [];
+                $toppings = Topping::query()->whereIn('id', $toppingIds)->where('is_available', true)->get();
+                abort_if($toppings->count() !== count($toppingIds), 422, 'Topping yang dipilih sudah tidak tersedia.');
+
+                $unitPrice = $variant->base_price + $level->extra_price + $toppings->sum('extra_price');
+                $qty = (int) $row['qty'];
+                $subtotal = $unitPrice * $qty;
+                $total += $subtotal;
+                $items[] = [
+                    'variant_id' => $variant->id,
+                    'level_id' => $level->id,
+                    'toppings_json' => $toppings->map(fn (Topping $topping) => [
+                        'id' => $topping->id, 'name' => $topping->name, 'price' => $topping->extra_price,
+                    ])->values()->all(),
+                    'qty' => $qty,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $subtotal,
+                    'notes' => $row['notes'] ?? null,
+                ];
+            }
+
+            $today = today();
+            DB::table('orders')->whereDate('queue_date', $today)->lockForUpdate()->get(['id']);
+            $lastQueue = Order::query()->whereDate('queue_date', $today)->orderByDesc('id')->value('queue_number');
+            $nextNumber = $lastQueue ? ((int) substr($lastQueue, 3)) + 1 : 1;
+
+            $order = Order::create([
+                'queue_date' => $today,
+                'queue_number' => 'MS-'.str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT),
+                'order_token' => (string) Str::uuid(),
+                'user_id' => auth()->id(),
+                'order_source' => Order::SOURCE_KASIR,
+                'customer_name' => $data['customer_name'],
+                'customer_wa' => $data['customer_wa'] ?? null,
+                'customer_email' => $data['customer_email'] ?? null,
+                'payment_method' => $data['payment_method'],
+                'payment_status' => Order::PAYMENT_PAID,
+                'order_status' => Order::STATUS_PENDING,
+                'total_amount' => $total,
+            ]);
+            $order->items()->createMany($items);
+
+            return $order;
+        });
+
+        return redirect()->route('dashboard')->with('success', 'Pesanan '.$order->queue_number.' berhasil dibuat dan dicatat sebagai lunas.');
+    }
+}
