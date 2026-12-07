@@ -15,7 +15,6 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $this->createStaffAccount(config('siko.admin.name'), config('siko.admin.email'), config('siko.admin.password'), User::ROLE_ADMIN);
         $this->createStaffAccount(config('siko.cashier.name'), config('siko.cashier.email'), config('siko.cashier.password'), User::ROLE_KASIR);
 
         foreach ([
