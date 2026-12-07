@@ -48,6 +48,23 @@ class SalesReportTest extends TestCase
             ->assertDownload();
     }
 
+    public function test_csv_export_escapes_customer_names_that_could_be_spreadsheet_formulas(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        Order::factory()->create([
+            'customer_name' => '=HYPERLINK("https://example.com","click")',
+            'payment_status' => Order::PAYMENT_PAID,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('reports.sales.export'));
+
+        $response->assertOk();
+        $this->assertStringContainsString(
+            '\''.'=HYPERLINK',
+            $response->streamedContent(),
+        );
+    }
+
     public function test_cashier_cannot_view_or_export_sales_reports(): void
     {
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
