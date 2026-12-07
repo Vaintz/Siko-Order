@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_the_application_redirects_root_to_dashboard(): void
+    use RefreshDatabase;
+
+    public function test_the_application_displays_the_public_storefront(): void
     {
-        $this->get('/')->assertRedirect(route('dashboard'));
+        $this->get('/')->assertOk()->assertSee('Nikmati Mie Siko');
     }
 }
