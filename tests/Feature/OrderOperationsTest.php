@@ -33,7 +33,7 @@ class OrderOperationsTest extends TestCase
         $this->actingAs($cashier)->post(route('orders.confirm-payment', $order))
             ->assertRedirect()
             ->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID]);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID]);\n        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email));\n        $this->assertNotNull($order->fresh()->receipt_sent_at);
 
         $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))->assertRedirect();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING]);
