@@ -39,6 +39,20 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_deactivated_staff_session_is_logged_out_on_next_request(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $this->actingAs($user);
+
+        $user->update(['is_active' => false]);
+
+        $this->get(route('dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
     public function test_invalid_credentials_do_not_authenticate_user(): void
     {
         User::factory()->create(['email' => 'kasir@example.test', 'password' => 'secret-password']);
