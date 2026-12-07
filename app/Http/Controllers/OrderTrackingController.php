@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Order;
-use App\\Support\\QrisHelper;
-use Illuminate\\Contracts\\View\\View;
+use App\Models\Order;
+use App\Support\QrisHelper;
+use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
 
 class OrderTrackingController extends Controller
