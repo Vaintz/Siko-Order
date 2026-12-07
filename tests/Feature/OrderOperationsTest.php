@@ -17,7 +17,10 @@ class OrderOperationsTest extends TestCase
     public function test_cashier_can_confirm_payment_and_move_order_through_each_stage(): void
     {
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
-        $order = Order::factory()->create(['payment_status' => Order::PAYMENT_UNPAID]);
+        $order = Order::factory()->create([
+            'payment_method' => Order::PAYMENT_CASH_KASIR,
+            'payment_status' => Order::PAYMENT_UNPAID,
+        ]);
         $variant = Variant::factory()->create();
         $level = Level::factory()->create();
 
