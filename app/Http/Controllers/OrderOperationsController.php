@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\Order;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Validation\ValidationException;
+use App\\Models\\Order;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Validation\\ValidationException;
 
 class OrderOperationsController extends Controller
 {
@@ -12,6 +12,10 @@ class OrderOperationsController extends Controller
     {
         abort_unless($order->order_status === Order::STATUS_PENDING, 422, 'Pembayaran hanya dapat dikonfirmasi untuk pesanan yang masih menunggu.');
         abort_if($order->payment_status === Order::PAYMENT_PAID, 422, 'Pembayaran pesanan ini sudah dikonfirmasi.');
+
+        if ($order->payment_method === Order::PAYMENT_QRIS_APP && ($order->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $order->payment_proof)) {
+            abort(422, 'Bukti pembayaran QRIS harus diterima sebelum dikonfirmasi.');
+        }
 
         $order->update(['payment_status' => Order::PAYMENT_PAID]);
 
