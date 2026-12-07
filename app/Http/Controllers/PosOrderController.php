@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrderReceiptMail;
 use App\Models\Level;
 use App\Models\Order;
 use App\Models\Topping;
@@ -10,8 +11,11 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class PosOrderController extends Controller
 {
@@ -92,6 +96,22 @@ class PosOrderController extends Controller
             return $order;
         });
 
-        return redirect()->route('dashboard')->with('success', 'Pesanan '.$order->queue_number.' berhasil dibuat dan dicatat sebagai lunas.');
+        $message = 'Pesanan '.$order->queue_number.' berhasil dibuat dan dicatat sebagai lunas.';
+        if ($order->customer_email) {
+            try {
+                Mail::to($order->customer_email)->send(new OrderReceiptMail($order));
+                $order->update(['receipt_sent_at' => now()]);
+                $message .= ' Struk berhasil dikirim ke email pelanggan.';
+            } catch (Throwable $exception) {
+                Log::error('Gagal mengirim struk pesanan POS.', [
+                    'order_id' => $order->id,
+                    'queue_number' => $order->queue_number,
+                    'exception' => $exception->getMessage(),
+                ]);
+                $message .= ' Email struk gagal dikirim; periksa konfigurasi email server.';
+            }
+        }
+
+        return redirect()->route('dashboard')->with('success', $message);
     }
 }
