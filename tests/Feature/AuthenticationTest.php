@@ -10,7 +10,7 @@ class AuthenticationTest extends TestCase {
         $user = User::factory()->create(['email' => 'kasir@example.test', 'password' => 'secret-password']);
         $this->post(route('login.store'), ['email' => 'kasir@example.test', 'password' => 'secret-password'])->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
-        $this->get(route('dashboard'))->assertOk()->assertSee('Dashboard Mie Siko');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Antrean Pesanan');
     }
     public function test_invalid_credentials_do_not_authenticate_user(): void {
         User::factory()->create(['email' => 'kasir@example.test', 'password' => 'secret-password']);

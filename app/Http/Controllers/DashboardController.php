@@ -17,7 +17,7 @@ class DashboardController extends Controller
                 ->latest('id')
                 ->get(),
             'latestOrderId' => (int) Order::query()->whereDate('queue_date', today())->max('id'),
-            'latestOrderUpdate' => Order::query()->whereDate('queue_date', today())->max('updated_at')?->toISOString(),
+            'latestOrderUpdate' => Order::query()->whereDate('queue_date', today())->max('updated_at'),
         ]);
     }
 
