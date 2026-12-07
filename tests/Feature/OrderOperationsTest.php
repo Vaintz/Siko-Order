@@ -1,0 +1,75 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Level;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\User;
+use App\Models\Variant;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class OrderOperationsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_cashier_can_confirm_payment_and_move_order_through_each_stage(): void
+    {
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $order = Order::factory()->create(['payment_status' => Order::PAYMENT_UNPAID]);
+        $variant = Variant::factory()->create();
+        $level = Level::factory()->create();
+
+        OrderItem::factory()->create([
+            'order_id' => $order->id,
+            'variant_id' => $variant->id,
+            'level_id' => $level->id,
+        ]);
+
+        $this->actingAs($cashier)->post(route('orders.confirm-payment', $order))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))->assertRedirect();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_READY]))->assertRedirect();
+        $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))->assertRedirect();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
+    }
+
+    public function test_order_cannot_start_cooking_before_payment_is_confirmed(): void
+    {
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $order = Order::factory()->create(['payment_status' => Order::PAYMENT_UNPAID]);
+
+        $this->actingAs($cashier)->post(route('orders.status', [$order, Order::STATUS_COOKING]))
+            ->assertSessionHasErrors('payment');
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_PENDING]);
+    }
+
+    public function test_guest_cannot_access_order_operations(): void
+    {
+        $order = Order::factory()->create();
+
+        $this->post(route('orders.confirm-payment', $order))->assertRedirect(route('login'));
+        $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))->assertRedirect(route('login'));
+    }
+
+    public function test_dashboard_shows_today_orders_and_poll_endpoint_is_available(): void
+    {
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $order = Order::factory()->create(['queue_date' => today(), 'queue_number' => 'MS-001']);
+
+        $this->actingAs($cashier)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Antrean Pesanan')
+            ->assertSee('MS-001');
+
+        $this->getJson(route('dashboard.poll'))
+            ->assertOk()
+            ->assertJsonPath('latest_order_id', $order->id);
+    }
+}

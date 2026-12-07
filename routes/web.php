@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LevelController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OrderOperationsController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\ToppingController;
@@ -28,6 +29,9 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard/poll', [DashboardController::class, 'poll'])->name('dashboard.poll');
+    Route::post('/pesanan/{order}/konfirmasi-pembayaran', [OrderOperationsController::class, 'confirmPayment'])->name('orders.confirm-payment');
+    Route::post('/pesanan/{order}/status/{status}', [OrderOperationsController::class, 'updateStatus'])->name('orders.status');
     Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
     Route::resource('variants', VariantController::class)->except('show');
     Route::resource('levels', LevelController::class)->except('show');
