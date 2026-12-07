@@ -18,6 +18,7 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="hover:text-[#762b36]">Dashboard</a>
                     <a href="{{ route('menu.index') }}" class="hover:text-[#762b36]">Menu</a>
+                    <a href="{{ route('reports.sales') }}" class="hover:text-[#762b36]">Laporan</a>
                     <a href="{{ route('pos.create') }}" class="hover:text-[#762b36]">POS Kasir</a>
                     <span class="hidden text-[#746b67] sm:inline">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">@csrf
