@@ -56,6 +56,9 @@ class SalesReportController extends Controller
         $filename = 'laporan-penjualan-'.$from.'-'.$to.'.csv';
 
         return response()->streamDownload(function () use ($orders): void {
+            $safeCsvValue = static function (string $value): string {
+                return preg_match('/^[\\x00-\\x20]*[=+\\-@]/', $value) === 1 ? "'".$value : $value;
+            };
             $output = fopen('php://output', 'w');
             fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, ['Tanggal', 'Antrean', 'Pelanggan', 'Sumber', 'Metode Pembayaran', 'Status Pesanan', 'Total (Rp)'], ';');
@@ -63,7 +66,7 @@ class SalesReportController extends Controller
                 fputcsv($output, [
                     $order->queue_date->format('Y-m-d'),
                     $order->queue_number,
-                    $order->customer_name,
+                    $safeCsvValue($order->customer_name),
                     $order->order_source === Order::SOURCE_WEB ? 'Website' : 'Kasir',
                     match ($order->payment_method) {
                         Order::PAYMENT_CASH_KASIR => 'Cash',
