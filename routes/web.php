@@ -31,7 +31,7 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
 });
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/laporan/penjualan', [SalesReportController::class, 'index'])->name('reports.sales');
     Route::get('/laporan/penjualan/export', [SalesReportController::class, 'export'])->name('reports.sales.export');
