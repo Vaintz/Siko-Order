@@ -48,6 +48,29 @@ class OrderOperationsTest extends TestCase
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
     }
 
+    public function test_payment_confirmation_cannot_be_processed_twice(): void
+    {
+        Mail::fake();
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $order = Order::factory()->create([
+            'payment_method' => Order::PAYMENT_CASH_KASIR,
+            'payment_status' => Order::PAYMENT_UNPAID,
+        ]);
+
+        $this->actingAs($cashier)
+            ->post(route('orders.confirm-payment', $order))
+            ->assertRedirect();
+
+        $this->post(route('orders.confirm-payment', $order))
+            ->assertStatus(422);
+
+        Mail::assertSent(OrderReceiptMail::class, 1);
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'payment_status' => Order::PAYMENT_PAID,
+        ]);
+    }
+
     public function test_order_cannot_start_cooking_before_payment_is_confirmed(): void
     {
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
