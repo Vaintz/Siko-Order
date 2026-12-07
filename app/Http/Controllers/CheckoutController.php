@@ -39,14 +39,18 @@ class CheckoutController extends Controller
         }
 
         $order = DB::transaction(function () use ($cart, $data): Order {
+            // Serialize menu checkout with POS and queue allocation.
+            Variant::query()->orderBy('id')->lockForUpdate()->firstOrFail();
+
             $items = [];
             $total = 0;
 
             foreach ($cart as $row) {
-                $variant = Variant::query()->whereKey($row['variant_id'])->where('is_available', true)->firstOrFail();
-                $level = Level::query()->whereKey($row['level_id'])->where('is_available', true)->firstOrFail();
-                $toppings = Topping::query()->whereIn('id', $row['topping_ids'] ?? [])->where('is_available', true)->get();
-                abort_if($toppings->count() !== count($row['topping_ids'] ?? []), 422, 'Topping pada keranjang sudah tidak tersedia.');
+                $variant = Variant::query()->whereKey($row['variant_id'])->where('is_available', true)->lockForUpdate()->firstOrFail();
+                $level = Level::query()->whereKey($row['level_id'])->where('is_available', true)->lockForUpdate()->firstOrFail();
+                $toppingIds = $row['topping_ids'] ?? [];
+                $toppings = Topping::query()->whereIn('id', $toppingIds)->where('is_available', true)->lockForUpdate()->get();
+                abort_if($toppings->count() !== count($toppingIds), 422, 'Topping pada keranjang sudah tidak tersedia.');
 
                 $unitPrice = $variant->base_price + $level->extra_price + $toppings->sum('extra_price');
                 $qty = (int) $row['qty'];
@@ -64,9 +68,6 @@ class CheckoutController extends Controller
                     'notes' => $row['notes'] ?? null,
                 ];
             }
-
-            // Lock a persistent menu row so the first order of the day is serialized too.
-            Variant::query()->orderBy('id')->lockForUpdate()->firstOrFail();
 
             $today = today();
             DB::table('orders')->whereDate('queue_date', $today)->lockForUpdate()->get(['id']);
