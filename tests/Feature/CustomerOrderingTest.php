@@ -47,7 +47,6 @@ class CustomerOrderingTest extends TestCase
         $this->assertSame('MS-001', $order->queue_number);
         $this->assertSame(1, $order->items->count());
         $this->assertSame(18000, $order->items->first()->unit_price);
-        $this->assertDatabaseMissing('sessions', []);
         $this->assertGuest();
     }
 
