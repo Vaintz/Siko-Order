@@ -49,10 +49,10 @@ class PosOrderController extends Controller
             $total = 0;
 
             foreach ($data['items'] as $row) {
-                $variant = Variant::query()->findOrFail($row['variant_id']);
-                $level = Level::query()->findOrFail($row['level_id']);
+                $variant = Variant::query()->whereKey($row['variant_id'])->where('is_available', true)->lockForUpdate()->firstOrFail();
+                $level = Level::query()->whereKey($row['level_id'])->where('is_available', true)->lockForUpdate()->firstOrFail();
                 $toppingIds = $row['topping_ids'] ?? [];
-                $toppings = Topping::query()->whereIn('id', $toppingIds)->where('is_available', true)->get();
+                $toppings = Topping::query()->whereIn('id', $toppingIds)->where('is_available', true)->lockForUpdate()->get();
                 abort_if($toppings->count() !== count($toppingIds), 422, 'Topping yang dipilih sudah tidak tersedia.');
 
                 $unitPrice = $variant->base_price + $level->extra_price + $toppings->sum('extra_price');
