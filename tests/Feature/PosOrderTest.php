@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OrderReceiptMail;
 use App\Models\Level;
 use App\Models\Order;
 use App\Models\Topping;
 use App\Models\User;
 use App\Models\Variant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class PosOrderTest extends TestCase
@@ -62,6 +64,29 @@ class PosOrderTest extends TestCase
         $this->assertSame(2, $order->items_count);
         $this->assertSame(36000, $order->total_amount);
         $this->assertSame(Order::PAYMENT_QRIS_KASIR, $order->payment_method);
+    }
+
+    public function test_pos_sends_receipt_when_customer_email_is_provided(): void
+    {
+        Mail::fake();
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $variant = Variant::factory()->create(['is_available' => true]);
+        $level = Level::factory()->create(['is_available' => true]);
+
+        $this->actingAs($cashier)->post(route('pos.store'), [
+            'customer_name' => 'Pelanggan POS',
+            'customer_email' => 'pelanggan@example.com',
+            'payment_method' => Order::PAYMENT_CASH_KASIR,
+            'items' => [[
+                'variant_id' => $variant->id,
+                'level_id' => $level->id,
+                'qty' => 1,
+            ]],
+        ])->assertRedirect(route('dashboard'));
+
+        $order = Order::query()->where('customer_email', 'pelanggan@example.com')->firstOrFail();
+        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo('pelanggan@example.com'));
+        $this->assertNotNull($order->receipt_sent_at);
     }
 
     public function test_guest_cannot_access_pos(): void
