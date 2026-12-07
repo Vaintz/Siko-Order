@@ -78,6 +78,7 @@ class SalesReportController extends Controller
     {
         return Order::query()
             ->where('payment_status', Order::PAYMENT_PAID)
-            ->whereBetween('queue_date', [$from, $to]);
+            ->whereDate('queue_date', '>=', $from)
+            ->whereDate('queue_date', '<=', $to);
     }
 }
