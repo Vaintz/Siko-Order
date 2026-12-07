@@ -11,7 +11,7 @@
                 {{ ['pending' => 'Menunggu', 'cooking' => 'Dimasak', 'ready' => 'Siap diambil', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'][$order->order_status] ?? $order->order_status }}
             </span>
             <p class="mt-2 text-xs font-medium {{ $order->payment_status === 'paid' ? 'text-green-700' : 'text-red-700' }}">
-                {{ $order->payment_status === 'paid' ? 'Lunas' : 'Belum dibayar' }}
+                {{ ['paid' => 'Lunas', 'waiting_verification' => 'Menunggu verifikasi', 'unpaid' => 'Belum dibayar'][$order->payment_status] ?? $order->payment_status }}
             </p>
         </div>
     </div>
@@ -40,9 +40,12 @@
             <p class="text-xs text-[#746b67]">Total pesanan</p>
             <p class="text-lg font-bold">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p>
             <p class="mt-1 text-xs text-[#746b67]">{{ ['qris_app' => 'QRIS Website', 'qris_kasir' => 'QRIS Kasir', 'cash_kasir' => 'Tunai'][$order->payment_method] ?? $order->payment_method }}</p>
+            @if ($order->payment_proof)
+                <a href="{{ route('orders.payment-proof.show', $order) }}" target="_blank" class="mt-2 inline-flex text-xs font-semibold text-[#762b36] underline">Lihat bukti pembayaran</a>
+            @endif
         </div>
         <div class="flex flex-wrap justify-end gap-2">
-            @if ($order->order_status === 'pending' && $order->payment_status !== 'paid')
+            @if ($order->order_status === 'pending' && $order->payment_status !== 'paid' && ($order->payment_method !== 'qris_app' || $order->payment_status === 'waiting_verification'))
                 <form method="POST" action="{{ route('orders.confirm-payment', $order) }}">
                     @csrf
                     <button class="rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800">Konfirmasi bayar</button>
