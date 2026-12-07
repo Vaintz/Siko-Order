@@ -1,19 +1,19 @@
 <?php
 
-use App\\Http\\Controllers\\Auth\\AuthenticatedSessionController;
-use App\\Http\\Controllers\\CartController;
-use App\\Http\\Controllers\\CheckoutController;
-use App\\Http\\Controllers\\DashboardController;
-use App\\Http\\Controllers\\LevelController;
-use App\\Http\\Controllers\\MenuController;
-use App\\Http\\Controllers\\OrderOperationsController;
-use App\\Http\\Controllers\\PaymentProofController;
-use App\\Http\\Controllers\\PosOrderController;
-use App\\Http\\Controllers\\OrderTrackingController;
-use App\\Http\\Controllers\\StorefrontController;
-use App\\Http\\Controllers\\ToppingController;
-use App\\Http\\Controllers\\VariantController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LevelController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OrderOperationsController;
+use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\PosOrderController;
+use App\Http\Controllers\OrderTrackingController;
+use App\Http\Controllers\StorefrontController;
+use App\Http\Controllers\ToppingController;
+use App\Http\Controllers\VariantController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'index'])->name('storefront.index');
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
