@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OrderReceiptMail;
 use App\Models\Level;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\Models\Variant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class OrderOperationsTest extends TestCase
@@ -16,6 +18,7 @@ class OrderOperationsTest extends TestCase
 
     public function test_cashier_can_confirm_payment_and_move_order_through_each_stage(): void
     {
+        Mail::fake();
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
@@ -33,7 +36,9 @@ class OrderOperationsTest extends TestCase
         $this->actingAs($cashier)->post(route('orders.confirm-payment', $order))
             ->assertRedirect()
             ->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID]);\n        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email));\n        $this->assertNotNull($order->fresh()->receipt_sent_at);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID]);
+        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email));
+        $this->assertNotNull($order->fresh()->receipt_sent_at);
 
         $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))->assertRedirect();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING]);
