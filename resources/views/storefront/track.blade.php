@@ -25,17 +25,15 @@
                     </div>
                     <p class="mt-3 text-center text-xl font-bold text-[#762b36]">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p>
                     <p class="mt-1 break-all text-center text-xs text-[#8a817c]">QRIS dibuat untuk pesanan {{ $order->queue_number }}</p>
-                    <form method="POST" action="{{ route('orders.payment-proof.store', $order->order_token) }}" enctype="multipart/form-data" class="mt-6 space-y-3">
-                        @csrf
-                        <label for="payment_proof" class="block text-sm font-medium">Unggah bukti pembayaran (JPG, PNG, WEBP; maks. 5 MB)</label>
-                        <input id="payment_proof" name="payment_proof" type="file" accept="image/jpeg,image/png,image/webp" required class="block w-full rounded-xl border border-[#ddd4ce] p-3 text-sm">
-                        <button class="w-full rounded-xl bg-[#762b36] px-5 py-3 text-sm font-semibold text-white hover:bg-[#5e202a]">Kirim bukti pembayaran</button>
-                    </form>
+                    <p class="mt-4 text-center text-sm text-[#746b67]">Setelah pembayaran berhasil, status pesanan akan diperbarui otomatis. Tidak perlu mengunggah bukti pembayaran.</p>
+                    <p class="mt-2 text-center text-xs text-[#8a817c]">Mode Sandbox: gunakan QRIS Simulator Midtrans untuk menyelesaikan pembayaran uji coba.</p>
                 @elseif ($qrisError)
                     <p class="mt-2 text-sm text-red-700">{{ $qrisError }}</p>
                 @endif
-                @if ($order->payment_status === 'waiting_verification')
-                    <p class="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Bukti pembayaran sudah diterima. Pesanan akan diproses setelah kasir memverifikasi pembayaran.</p>
+                @if ($order->payment_status === 'paid')
+                    <p class="mt-4 rounded-xl bg-green-50 p-3 text-sm text-green-800">Pembayaran berhasil diterima. Pesanan akan segera diproses oleh kasir.</p>
+                @elseif ($order->midtrans_expires_at)
+                    <p class="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Menunggu pembayaran QRIS. Batas pembayaran: {{ $order->midtrans_expires_at->format('d-m-Y H:i') }}.</p>
                 @endif
             </section>
             @push('scripts')
@@ -53,6 +51,9 @@
                             }
                         });
                     </script>
+                    @if ($order->payment_status !== 'paid')
+                        <script>window.setTimeout(() => window.location.reload(), 5000);</script>
+                    @endif
                 @endif
             @endpush
         @endif
