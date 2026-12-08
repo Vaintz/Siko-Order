@@ -15,7 +15,7 @@
             <div><p class="text-xs text-[#746b67]">Total</p><p class="mt-1 font-semibold text-[#762b36]">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p></div>
         </div>
 
-        @if ($order->payment_method === 'qris_app' && $order->payment_status !== 'paid')
+        @if ($order->payment_method === 'qris_app')
             <section class="mt-7 rounded-2xl border border-[#e7dfd8] p-5">
                 <h2 class="font-semibold">Pembayaran QRIS</h2>
                 @if ($qrisPayload)
