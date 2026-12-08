@@ -12,6 +12,7 @@ return new class extends Migration
             $table->string('midtrans_order_id', 100)->nullable()->unique();
             $table->string('midtrans_transaction_id', 100)->nullable()->index();
             $table->text('midtrans_qr_string')->nullable();
+            $table->string('midtrans_qr_url', 500)->nullable();
             $table->timestamp('midtrans_expires_at')->nullable();
         });
     }
@@ -25,6 +26,7 @@ return new class extends Migration
                 'midtrans_order_id',
                 'midtrans_transaction_id',
                 'midtrans_qr_string',
+                'midtrans_qr_url',
                 'midtrans_expires_at',
             ]);
         });
