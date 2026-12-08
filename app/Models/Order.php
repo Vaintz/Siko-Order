@@ -41,7 +41,7 @@ class Order extends Model
 
     protected $fillable = ['queue_date', 'queue_number', 'order_token', 'user_id', 'order_source',
         'customer_name', 'customer_wa', 'customer_email', 'payment_method', 'payment_status',
-        'payment_proof', 'order_status', 'total_amount', 'receipt_sent_at', 'midtrans_order_id', 'midtrans_transaction_id', 'midtrans_qr_string', 'midtrans_expires_at'];
+        'payment_proof', 'order_status', 'total_amount', 'receipt_sent_at', 'midtrans_order_id', 'midtrans_transaction_id', 'midtrans_qr_string', 'midtrans_qr_url', 'midtrans_expires_at'];
 
     protected function casts(): array
     {
