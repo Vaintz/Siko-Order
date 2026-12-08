@@ -58,6 +58,50 @@ class MidtransPaymentTest extends TestCase
         Mail::assertSent(OrderReceiptMail::class, 1);
     }
 
+    public function test_qris_charge_creates_a_dynamic_qr_and_saves_midtrans_references(): void
+    {
+        config([
+            'services.midtrans.server_key' => 'sandbox-server-key',
+            'services.midtrans.base_url' => 'https://api.sandbox.midtrans.com',
+        ]);
+
+        $order = Order::factory()->create([
+            'payment_method' => Order::PAYMENT_QRIS_APP,
+            'total_amount' => 22000,
+        ]);
+        $variant = Variant::factory()->create(['name' => 'Mie Goreng']);
+        $level = Level::factory()->create(['name' => 'Level 1']);
+        OrderItem::factory()->create([
+            'order_id' => $order->id,
+            'variant_id' => $variant->id,
+            'level_id' => $level->id,
+            'qty' => 2,
+            'unit_price' => 11000,
+            'subtotal' => 22000,
+        ]);
+
+        Http::fake([
+            'api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'transaction_status' => 'pending',
+                'transaction_id' => 'midtrans-charge-123',
+                'qr_string' => '000201010212-test-qr-string',
+            ], 201),
+        ]);
+
+        app(MidtransService::class)->createQris($order);
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'midtrans_transaction_id' => 'midtrans-charge-123',
+            'midtrans_qr_string' => '000201010212-test-qr-string',
+        ]);
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://api.sandbox.midtrans.com/v2/charge'
+            && $request['payment_type'] === 'qris'
+            && $request['transaction_details']['gross_amount'] === 22000
+            && $request['qris']['acquirer'] === 'gopay');
+    }
+
     public function test_invalid_midtrans_signature_is_rejected(): void
     {
         config(['services.midtrans.signature_secret' => 'sandbox-signature-secret']);
