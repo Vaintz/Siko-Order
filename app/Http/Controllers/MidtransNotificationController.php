@@ -21,6 +21,7 @@ class MidtransNotificationController extends Controller
             'status_code' => ['required', 'string', 'max:10'],
             'gross_amount' => ['required', 'string', 'max:30'],
             'signature_key' => ['required', 'string', 'size:128'],
+            'transaction_id' => ['sometimes', 'string', 'max:100'],
         ]);
 
         if (! $midtrans->verifyNotification($notification)) {
@@ -36,6 +37,9 @@ class MidtransNotificationController extends Controller
         }
 
         if (($status['order_id'] ?? null) !== ($notification['order_id'] ?? null)
+            || ($status['payment_type'] ?? null) !== 'qris'
+            || ($status['currency'] ?? 'IDR') !== 'IDR'
+            || (isset($notification['transaction_id']) && ($status['transaction_id'] ?? null) !== $notification['transaction_id'])
             || (int) round((float) ($status['gross_amount'] ?? 0)) !== (int) round((float) ($notification['gross_amount'] ?? 0))) {
             return response()->json(['message' => 'Transaction details mismatch'], 422);
         }
@@ -50,7 +54,8 @@ class MidtransNotificationController extends Controller
                 return null;
             }
 
-            if ((int) round((float) ($status['gross_amount'] ?? 0)) !== (int) $order->total_amount) {
+            if ((int) round((float) ($status['gross_amount'] ?? 0)) !== (int) $order->total_amount
+                || ($order->midtrans_transaction_id && $order->midtrans_transaction_id !== ($status['transaction_id'] ?? null))) {
                 return null;
             }
 
