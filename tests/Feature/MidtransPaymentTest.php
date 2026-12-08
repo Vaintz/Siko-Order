@@ -3,7 +3,11 @@
 namespace Tests\Feature;
 
 use App\Mail\OrderReceiptMail;
+use App\Models\Level;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Variant;
+use App\Services\MidtransService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
