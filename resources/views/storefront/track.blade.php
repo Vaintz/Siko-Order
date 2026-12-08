@@ -10,7 +10,12 @@
         <p class="mt-2 text-sm text-[#746b67]">Simpan halaman ini untuk memeriksa status pesanan.</p>
         <div class="mt-6 grid gap-4 rounded-2xl bg-[#f8f5f2] p-5 sm:grid-cols-2">
             <div><p class="text-xs text-[#746b67]">Nama pemesan</p><p class="mt-1 font-semibold">{{ $order->customer_name }}</p></div>
-            <div><p class="text-xs text-[#746b67]">Status pesanan</p><p class="mt-1 font-semibold capitalize">{{ $order->order_status }}</p></div>
+            <div>
+                <p class="text-xs text-[#746b67]">Status pesanan</p>
+                <p class="mt-1 font-semibold {{ $order->order_status === 'ready' ? 'text-green-700' : 'text-[#211d1d]' }}">
+                    {{ ['pending' => 'Menunggu diproses', 'cooking' => 'Sedang dimasak', 'ready' => 'Siap diambil', 'completed' => 'Pesanan selesai', 'cancelled' => 'Pesanan dibatalkan'][$order->order_status] ?? $order->order_status }}
+                </p>
+            </div>
             <div><p class="text-xs text-[#746b67]">Status pembayaran</p><p class="mt-1 font-semibold">{{ ['unpaid' => 'Belum dibayar', 'waiting_verification' => 'Menunggu verifikasi', 'paid' => 'Lunas'][$order->payment_status] ?? $order->payment_status }}</p></div>
             <div><p class="text-xs text-[#746b67]">Total</p><p class="mt-1 font-semibold text-[#762b36]">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p></div>
         </div>
@@ -58,11 +63,20 @@
                             }
                         });
                     </script>
-                    @if ($order->payment_status !== 'paid')
-                        <script>window.setTimeout(() => window.location.reload(), 5000);</script>
-                    @endif
                 @endif
             @endpush
+        @endif
+
+        @if ($order->order_status === 'ready')
+            <div class="mt-6 rounded-2xl border border-green-200 bg-green-50 p-5 text-center">
+                <p class="text-lg font-bold text-green-800">Pesanan {{ $order->queue_number }} siap diambil</p>
+                <p class="mt-1 text-sm text-green-700">Silakan tunjukkan nomor antrean ini kepada kasir saat mengambil pesanan.</p>
+            </div>
+        @elseif ($order->order_status === 'completed')
+            <div class="mt-6 rounded-2xl border border-[#e7dfd8] bg-[#f8f5f2] p-5 text-center">
+                <p class="font-bold">Pesanan sudah diselesaikan</p>
+                <p class="mt-1 text-sm text-[#746b67]">Terima kasih telah memesan di Mie Siko.</p>
+            </div>
         @endif
 
         <h2 class="mt-7 font-semibold">Rincian pesanan</h2>
@@ -78,4 +92,9 @@
         <a href="{{ route('storefront.index') }}" class="mt-6 inline-flex rounded-xl bg-[#762b36] px-5 py-3 text-sm font-semibold text-white">Kembali ke Menu</a>
     </div>
 </div>
+@if ($order->order_status !== 'completed' && $order->order_status !== 'cancelled')
+    <script>
+        window.setTimeout(() => window.location.reload(), 5000);
+    </script>
+@endif
 @endsection
