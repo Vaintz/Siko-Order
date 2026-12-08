@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\OrderReceiptMail;
+use App\Mail\OrderReadyMail;
 use App\Models\Level;
 use App\Models\Order;
 use App\Models\OrderItem;
