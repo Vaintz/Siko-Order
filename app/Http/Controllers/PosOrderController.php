@@ -45,6 +45,10 @@ class PosOrderController extends Controller
         ]);
 
         $order = DB::transaction(function () use ($data): Order {
+            // Match web checkout lock order to avoid cross-channel deadlocks.
+            // Lock a persistent menu row so the first order of the day is serialized too.
+            Variant::query()->orderBy('id')->lockForUpdate()->firstOrFail();
+
             $items = [];
             $total = 0;
 
@@ -71,9 +75,6 @@ class PosOrderController extends Controller
                     'notes' => $row['notes'] ?? null,
                 ];
             }
-
-            // Lock a persistent menu row so the first order of the day is serialized too.
-            Variant::query()->orderBy('id')->lockForUpdate()->firstOrFail();
 
             $today = today();
             DB::table('orders')->whereDate('queue_date', $today)->lockForUpdate()->get(['id']);
