@@ -32,6 +32,8 @@ class MidtransPaymentTest extends TestCase
         Http::fake([
             'api.sandbox.midtrans.com/v2/SIKO-123-testabcd/status' => Http::response([
                 'order_id' => 'SIKO-123-testabcd',
+                'payment_type' => 'qris',
+                'currency' => 'IDR',
                 'gross_amount' => '25000.00',
                 'transaction_status' => 'settlement',
                 'status_code' => '200',
@@ -136,6 +138,8 @@ class MidtransPaymentTest extends TestCase
         Http::fake([
             'api.sandbox.midtrans.com/v2/SIKO-124-testabcd/status' => Http::response([
                 'order_id' => 'SIKO-124-testabcd',
+                'payment_type' => 'qris',
+                'currency' => 'IDR',
                 'gross_amount' => '25000.00',
                 'transaction_status' => 'settlement',
                 'status_code' => '200',
