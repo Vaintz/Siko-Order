@@ -67,7 +67,7 @@ class MidtransService
             'midtrans_order_id' => $midtransOrderId,
             'midtrans_transaction_id' => $payload['transaction_id'],
             'midtrans_qr_string' => $qrString,
-            'midtrans_expires_at' => now()->addMinutes((int) config('services.midtrans.expiry_minutes', 15)),
+            'midtrans_expires_at' => isset($payload['expiry_time']) ? \Illuminate\Support\Carbon::parse($payload['expiry_time']) : null,
         ]);
 
         return $payload;
