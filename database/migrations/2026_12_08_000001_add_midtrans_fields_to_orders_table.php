@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::table('orders', function (Blueprint $table): void {
             $table->string('midtrans_order_id', 100)->nullable()->unique();
             $table->string('midtrans_transaction_id', 100)->nullable()->index();
-            $table->string('midtrans_qr_image')->nullable();
+            $table->text('midtrans_qr_string')->nullable();
             $table->timestamp('midtrans_expires_at')->nullable();
         });
     }
