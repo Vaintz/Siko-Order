@@ -85,6 +85,7 @@ class MidtransPaymentTest extends TestCase
                 'transaction_status' => 'pending',
                 'transaction_id' => 'midtrans-charge-123',
                 'qr_string' => '000201010212-test-qr-string',
+                'actions' => [['name' => 'generate-qr-code', 'url' => 'https://api.sandbox.midtrans.com/v2/qris/test/qr-code']],
             ], 201),
         ]);
 
@@ -94,6 +95,7 @@ class MidtransPaymentTest extends TestCase
             'id' => $order->id,
             'midtrans_transaction_id' => 'midtrans-charge-123',
             'midtrans_qr_string' => '000201010212-test-qr-string',
+            'midtrans_qr_url' => 'https://api.sandbox.midtrans.com/v2/qris/test/qr-code',
         ]);
 
         Http::assertSent(fn ($request) => $request->url() === 'https://api.sandbox.midtrans.com/v2/charge'
