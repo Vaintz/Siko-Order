@@ -64,7 +64,7 @@
             @elseif ($order->order_status === 'ready')
                 <form method="POST" action="{{ route('orders.status', [$order, 'completed']) }}">
                     @csrf
-                    <button class="rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800">Selesaikan</button>
+                    <button style="background-color: #15803d; color: #ffffff; border: 1px solid #15803d;" class="rounded-lg px-3 py-2 text-xs font-semibold hover:brightness-90">Selesaikan</button>
                 </form>
             @endif
         </div>
