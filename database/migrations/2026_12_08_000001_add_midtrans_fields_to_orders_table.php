@@ -24,7 +24,7 @@ return new class extends Migration
             $table->dropColumn([
                 'midtrans_order_id',
                 'midtrans_transaction_id',
-                'midtrans_qr_image',
+                'midtrans_qr_string',
                 'midtrans_expires_at',
             ]);
         });
