@@ -6,12 +6,14 @@ use App\Models\Level;
 use App\Models\Order;
 use App\Models\Topping;
 use App\Models\Variant;
+use App\Services\MidtransService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class CheckoutController extends Controller
 {
@@ -24,7 +26,7 @@ class CheckoutController extends Controller
         return view('storefront.checkout');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, MidtransService $midtrans): RedirectResponse
     {
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:150'],
@@ -93,6 +95,16 @@ class CheckoutController extends Controller
         });
 
         $request->session()->forget('cart');
+
+        if ($order->payment_method === Order::PAYMENT_QRIS_APP) {
+            try {
+                $midtrans->createQris($order);
+            } catch (Throwable $exception) {
+                report($exception);
+                return redirect()->route('orders.track', $order->order_token)
+                    ->with('payment_error', 'QRIS belum berhasil dibuat. Silakan muat ulang halaman atau hubungi kasir.');
+            }
+        }
 
         return redirect()->route('orders.track', $order->order_token);
     }
