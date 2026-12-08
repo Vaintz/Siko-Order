@@ -16,7 +16,12 @@ class MidtransNotificationController extends Controller
 {
     public function __invoke(Request $request, MidtransService $midtrans): JsonResponse
     {
-        $notification = $request->all();
+        $notification = $request->validate([
+            'order_id' => ['required', 'string', 'max:100'],
+            'status_code' => ['required', 'string', 'max:10'],
+            'gross_amount' => ['required', 'string', 'max:30'],
+            'signature_key' => ['required', 'string', 'size:128'],
+        ] + $request->except(['order_id', 'status_code', 'gross_amount', 'signature_key']));
 
         if (! $midtrans->verifyNotification($notification)) {
             Log::warning('Notifikasi Midtrans ditolak karena signature tidak valid.');
