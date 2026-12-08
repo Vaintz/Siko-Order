@@ -118,7 +118,7 @@ class MidtransPaymentTest extends TestCase
             'order_id' => 'SIKO-123-invalid',
             'status_code' => '200',
             'gross_amount' => '25000.00',
-            'signature_key' => 'invalid',
+            'signature_key' => str_repeat('a', 128),
         ])->assertUnauthorized();
 
         Http::assertNothingSent();
