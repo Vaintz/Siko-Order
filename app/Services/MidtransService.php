@@ -19,7 +19,6 @@ class MidtransService
 
         $midtransOrderId = 'SIKO-'.$order->id.'-'.Str::lower(Str::random(8));
         $items = $order->items()->with(['variant', 'level'])->get()->map(function ($item): array {
-            $toppings = collect($item->toppings_json ?? []);
             $lines = [[
                 'id' => 'item-'.$item->id,
                 'price' => (int) $item->unit_price,
@@ -57,8 +56,9 @@ class MidtransService
 
         $payload = $response->json();
         $qrString = $payload['qr_string'] ?? null;
+        $qrImageUrl = collect($payload['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
 
-        if (($payload['transaction_status'] ?? null) !== 'pending' || blank($payload['transaction_id'] ?? null) || blank($qrString)) {
+        if (($payload['transaction_status'] ?? null) !== 'pending' || blank($payload['transaction_id'] ?? null) || blank($qrString) || blank($qrImageUrl)) {
             report(new RuntimeException('Respons QRIS Midtrans tidak lengkap: '.json_encode($payload)));
             throw new RuntimeException('Midtrans tidak mengembalikan QRIS yang valid. Silakan coba lagi.');
         }
@@ -67,6 +67,7 @@ class MidtransService
             'midtrans_order_id' => $midtransOrderId,
             'midtrans_transaction_id' => $payload['transaction_id'],
             'midtrans_qr_string' => $qrString,
+            'midtrans_qr_url' => $qrImageUrl,
             'midtrans_expires_at' => isset($payload['expiry_time']) ? \Illuminate\Support\Carbon::parse($payload['expiry_time']) : null,
         ]);
 
