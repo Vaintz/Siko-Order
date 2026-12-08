@@ -89,4 +89,4 @@ class OrderOperationsController extends Controller
 
         return back()->with('success', 'Status pesanan '.$updatedOrder->queue_number.' diperbarui'.($status === Order::STATUS_READY && $updatedOrder->customer_email ? ' dan notifikasi email dikirim.' : '.'));
     }
-}}
+}
