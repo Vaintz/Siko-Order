@@ -36,7 +36,7 @@
                             <p class="font-semibold">Pengujian Sandbox</p>
                             <p class="mt-1 text-[#746b67]">Buka QRIS Simulator, lalu salin URL gambar QRIS di bawah ke simulator.</p>
                             <a class="mt-2 block break-all text-xs text-[#762b36] underline" href="{{ $order->midtrans_qr_url }}" target="_blank" rel="noopener">{{ $order->midtrans_qr_url }}</a>
-                            <a class="mt-3 inline-flex font-semibold text-[#762b36] underline" href="https://simulator.sandbox.midtrans.com/openapi/qris/index" target="_blank" rel="noopener">Buka QRIS Simulator Midtrans</a>
+                            <a class="mt-3 inline-flex font-semibold text-[#762b36] underline" href="https://simulator.sandbox.midtrans.com/v2/qris/index" target="_blank" rel="noopener">Buka QRIS Simulator Midtrans</a>
                         </div>
                     @endif
                 @elseif ($qrisError)
