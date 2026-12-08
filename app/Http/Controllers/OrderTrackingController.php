@@ -11,6 +11,7 @@ class OrderTrackingController extends Controller
     {
         $order = Order::query()->where('order_token', $token)->with(['items.variant', 'items.level'])->firstOrFail();
         $qrisPayload = $order->payment_method === Order::PAYMENT_QRIS_APP
+            && $order->payment_status !== Order::PAYMENT_PAID
             ? $order->midtrans_qr_string
             : null;
         $qrisError = null;
