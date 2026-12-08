@@ -26,7 +26,14 @@
                     <p class="mt-3 text-center text-xl font-bold text-[#762b36]">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p>
                     <p class="mt-1 break-all text-center text-xs text-[#8a817c]">QRIS dibuat untuk pesanan {{ $order->queue_number }}</p>
                     <p class="mt-4 text-center text-sm text-[#746b67]">Setelah pembayaran berhasil, status pesanan akan diperbarui otomatis. Tidak perlu mengunggah bukti pembayaran.</p>
-                    <p class="mt-2 text-center text-xs text-[#8a817c]">Mode Sandbox: gunakan QRIS Simulator Midtrans untuk menyelesaikan pembayaran uji coba.</p>
+                    @if (str_contains(config('services.midtrans.base_url'), 'sandbox') && $order->midtrans_qr_url)
+                        <div class="mt-4 rounded-xl bg-[#f8f5f2] p-3 text-sm">
+                            <p class="font-semibold">Pengujian Sandbox</p>
+                            <p class="mt-1 text-[#746b67]">Buka QRIS Simulator, lalu salin URL gambar QRIS di bawah ke simulator.</p>
+                            <a class="mt-2 block break-all text-xs text-[#762b36] underline" href="{{ $order->midtrans_qr_url }}" target="_blank" rel="noopener">{{ $order->midtrans_qr_url }}</a>
+                            <a class="mt-3 inline-flex font-semibold text-[#762b36] underline" href="https://simulator.sandbox.midtrans.com/openapi/qris/index" target="_blank" rel="noopener">Buka QRIS Simulator Midtrans</a>
+                        </div>
+                    @endif
                 @elseif ($qrisError)
                     <p class="mt-2 text-sm text-red-700">{{ $qrisError }}</p>
                 @endif
