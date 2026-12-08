@@ -44,6 +44,7 @@ class OrderOperationsTest extends TestCase
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING]);
 
         $this->post(route('orders.status', [$order, Order::STATUS_READY]))->assertRedirect();
+        Mail::assertSent(OrderReadyMail::class, fn (OrderReadyMail $mail) => $mail->hasTo($order->customer_email));
         $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))->assertRedirect();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
     }
