@@ -56,7 +56,8 @@ class MidtransService
 
         $payload = $response->json();
         $qrString = $payload['qr_string'] ?? null;
-        $qrImageUrl = collect($payload['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
+        $qrAction = collect($payload['actions'] ?? [])->firstWhere('name', 'generate-qr-code');
+        $qrImageUrl = $qrAction['url'] ?? null;
 
         if (($payload['transaction_status'] ?? null) !== 'pending' || blank($payload['transaction_id'] ?? null) || blank($qrString) || blank($qrImageUrl)) {
             report(new RuntimeException('Respons QRIS Midtrans tidak lengkap: '.json_encode($payload)));
