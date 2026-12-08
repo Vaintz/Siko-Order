@@ -1,0 +1,115 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\OrderReceiptMail;
+use App\Models\Order;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class MidtransPaymentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_valid_midtrans_settlement_notification_marks_order_paid_and_sends_receipt(): void
+    {
+        Mail::fake();
+        config([
+            'services.midtrans.signature_secret' => 'sandbox-signature-secret',
+            'services.midtrans.server_key' => 'sandbox-server-key',
+            'services.midtrans.base_url' => 'https://api.sandbox.midtrans.com',
+        ]);
+
+        $order = Order::factory()->create([
+            'payment_method' => Order::PAYMENT_QRIS_APP,
+            'payment_status' => Order::PAYMENT_UNPAID,
+            'total_amount' => 25000,
+            'midtrans_order_id' => 'SIKO-123-testabcd',
+        ]);
+
+        Http::fake([
+            'api.sandbox.midtrans.com/v2/SIKO-123-testabcd/status' => Http::response([
+                'order_id' => 'SIKO-123-testabcd',
+                'gross_amount' => '25000.00',
+                'transaction_status' => 'settlement',
+                'status_code' => '200',
+                'fraud_status' => 'accept',
+                'transaction_id' => 'midtrans-transaction-123',
+            ]),
+        ]);
+
+        $notification = [
+            'order_id' => 'SIKO-123-testabcd',
+            'status_code' => '200',
+            'gross_amount' => '25000.00',
+            'transaction_status' => 'settlement',
+        ];
+        $notification['signature_key'] = hash('sha512', 'SIKO-123-testabcd20025000.00sandbox-signature-secret');
+
+        $this->postJson(route('payments.midtrans.notification'), $notification)
+            ->assertOk();
+
+        $order->refresh();
+        $this->assertSame(Order::PAYMENT_PAID, $order->payment_status);
+        $this->assertSame('midtrans-transaction-123', $order->midtrans_transaction_id);
+        $this->assertNotNull($order->receipt_sent_at);
+        Mail::assertSent(OrderReceiptMail::class, 1);
+    }
+
+    public function test_invalid_midtrans_signature_is_rejected(): void
+    {
+        config(['services.midtrans.signature_secret' => 'sandbox-signature-secret']);
+
+        $this->postJson(route('payments.midtrans.notification'), [
+            'order_id' => 'SIKO-123-invalid',
+            'status_code' => '200',
+            'gross_amount' => '25000.00',
+            'signature_key' => 'invalid',
+        ])->assertUnauthorized();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_repeated_settlement_notification_does_not_send_duplicate_receipt(): void
+    {
+        Mail::fake();
+        config([
+            'services.midtrans.signature_secret' => 'sandbox-signature-secret',
+            'services.midtrans.server_key' => 'sandbox-server-key',
+            'services.midtrans.base_url' => 'https://api.sandbox.midtrans.com',
+        ]);
+
+        $order = Order::factory()->create([
+            'payment_method' => Order::PAYMENT_QRIS_APP,
+            'total_amount' => 25000,
+            'midtrans_order_id' => 'SIKO-124-testabcd',
+        ]);
+
+        Http::fake([
+            'api.sandbox.midtrans.com/v2/SIKO-124-testabcd/status' => Http::response([
+                'order_id' => 'SIKO-124-testabcd',
+                'gross_amount' => '25000.00',
+                'transaction_status' => 'settlement',
+                'status_code' => '200',
+                'fraud_status' => 'accept',
+                'transaction_id' => 'midtrans-transaction-124',
+            ]),
+        ]);
+
+        $notification = [
+            'order_id' => 'SIKO-124-testabcd',
+            'status_code' => '200',
+            'gross_amount' => '25000.00',
+            'transaction_status' => 'settlement',
+        ];
+        $notification['signature_key'] = hash('sha512', 'SIKO-124-testabcd20025000.00sandbox-signature-secret');
+
+        $this->postJson(route('payments.midtrans.notification'), $notification)->assertOk();
+        $this->postJson(route('payments.midtrans.notification'), $notification)->assertOk();
+
+        $this->assertSame(Order::PAYMENT_PAID, $order->fresh()->payment_status);
+        Mail::assertSent(OrderReceiptMail::class, 1);
+    }
+}
