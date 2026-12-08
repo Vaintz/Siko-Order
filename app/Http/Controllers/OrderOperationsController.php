@@ -52,7 +52,7 @@ class OrderOperationsController extends Controller
 
     public function updateStatus(Order $order, string $status): RedirectResponse
     {
-        DB::transaction(function () use ($order, $status): void {
+        $updatedOrder = DB::transaction(function () use ($order, $status): Order {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $allowedTransitions = [
                 Order::STATUS_PENDING => Order::STATUS_COOKING,
@@ -69,8 +69,24 @@ class OrderOperationsController extends Controller
             }
 
             $lockedOrder->update(['order_status' => $status]);
+
+            return $lockedOrder;
         });
 
-        return back()->with('success', 'Status pesanan '.$order->queue_number.' diperbarui.');
+        if ($status === Order::STATUS_READY && $updatedOrder->customer_email) {
+            try {
+                Mail::to($updatedOrder->customer_email)->send(new OrderReadyMail($updatedOrder));
+            } catch (Throwable $exception) {
+                Log::error('Gagal mengirim notifikasi pesanan siap diambil.', [
+                    'order_id' => $updatedOrder->id,
+                    'queue_number' => $updatedOrder->queue_number,
+                    'exception' => $exception->getMessage(),
+                ]);
+
+                return back()->with('error', 'Status pesanan diperbarui, tetapi email notifikasi gagal dikirim. Periksa konfigurasi email server.');
+            }
+        }
+
+        return back()->with('success', 'Status pesanan '.$updatedOrder->queue_number.' diperbarui'.($status === Order::STATUS_READY && $updatedOrder->customer_email ? ' dan notifikasi email dikirim.' : '.'));
     }
-}
+}}
