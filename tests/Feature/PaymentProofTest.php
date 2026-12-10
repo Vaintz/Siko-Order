@@ -61,7 +61,11 @@ class PaymentProofTest extends TestCase
     {
         Storage::fake('local');
         Storage::disk('local')->put('payment-proofs/proof.jpg', 'proof');
-        $order = Order::factory()->create(['payment_proof' => 'payment-proofs/proof.jpg']);
+        $order = Order::factory()->create([
+            'user_id' => null,
+            'order_source' => Order::SOURCE_WEB,
+            'payment_proof' => 'payment-proofs/proof.jpg',
+        ]);
 
         $this->get(route('orders.payment-proof.show', $order))->assertRedirect(route('login'));
 
