@@ -25,6 +25,7 @@ class OrderOperationsController extends Controller
         $this->ensureOrderAccess($order);
         $confirmedOrder = DB::transaction(function () use ($order): Order {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $this->ensureOrderAccess($lockedOrder);
             abort_unless($lockedOrder->order_status === Order::STATUS_PENDING, 422, 'Pembayaran hanya dapat dikonfirmasi untuk pesanan yang masih menunggu.');
             abort_if($lockedOrder->payment_status === Order::PAYMENT_PAID, 422, 'Pembayaran pesanan ini sudah dikonfirmasi.');
             if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
@@ -55,6 +56,7 @@ class OrderOperationsController extends Controller
         $this->ensureOrderAccess($order);
         $updatedOrder = DB::transaction(function () use ($order, $status): Order {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $this->ensureOrderAccess($lockedOrder);
             $allowedTransitions = [
                 Order::STATUS_PENDING => Order::STATUS_COOKING,
                 Order::STATUS_COOKING => Order::STATUS_READY,
