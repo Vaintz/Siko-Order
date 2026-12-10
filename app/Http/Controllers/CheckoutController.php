@@ -32,7 +32,7 @@ class CheckoutController extends Controller
             'customer_name' => ['required', 'string', 'max:150'],
             'customer_wa' => ['required', 'string', 'max:30'],
             'customer_email' => ['required', 'email', 'max:150'],
-            'payment_method' => ['required', Rule::in([Order::PAYMENT_QRIS_APP, Order::PAYMENT_CASH_KASIR, Order::PAYMENT_QRIS_KASIR])],
+            'payment_method' => ['required', Rule::in([Order::PAYMENT_QRIS_APP, Order::PAYMENT_CASH_KASIR])],
         ]);
 
         $cart = $request->session()->get('cart', []);
