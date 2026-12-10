@@ -36,7 +36,7 @@ class PosOrderTest extends TestCase
             ]],
         ]);
 
-        $response->assertRedirect(route('dashboard'))->assertSessionHasNoErrors();
+        $response->assertRedirect(route('orders.print-combined', Order::query()->where('order_source', Order::SOURCE_KASIR)->latest('id')->firstOrFail()))->assertSessionHasNoErrors();
         $order = Order::query()->where('order_source', Order::SOURCE_KASIR)->with('items')->firstOrFail();
         $this->assertSame('MS-002', $order->queue_number);
         $this->assertSame(30000, $order->total_amount);
@@ -58,7 +58,7 @@ class PosOrderTest extends TestCase
                 ['variant_id' => $variant->id, 'level_id' => $level->id, 'qty' => 1],
                 ['variant_id' => $variant->id, 'level_id' => $level->id, 'qty' => 2],
             ],
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('orders.print-combined', Order::query()->where('order_source', Order::SOURCE_KASIR)->latest('id')->firstOrFail()));
 
         $order = Order::query()->where('order_source', Order::SOURCE_KASIR)->withCount('items')->firstOrFail();
         $this->assertSame(2, $order->items_count);
@@ -82,7 +82,7 @@ class PosOrderTest extends TestCase
                 'level_id' => $level->id,
                 'qty' => 1,
             ]],
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('orders.print-combined', Order::query()->where('order_source', Order::SOURCE_KASIR)->latest('id')->firstOrFail()));
 
         $order = Order::query()->where('customer_email', 'pelanggan@example.com')->firstOrFail();
         Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo('pelanggan@example.com'));
