@@ -10,6 +10,7 @@ use App\Http\Controllers\OrderOperationsController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PosOrderController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StorefrontController;
@@ -34,20 +35,30 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/laporan/penjualan', [SalesReportController::class, 'index'])->name('reports.sales');
-    Route::get('/laporan/penjualan/export', [SalesReportController::class, 'export'])->name('reports.sales.export');
+    Route::get('/dashboard/poll', [DashboardController::class, 'poll'])->name('dashboard.poll');
     Route::get('/pos', [PosOrderController::class, 'create'])->name('pos.create');
     Route::post('/pos', [PosOrderController::class, 'store'])->middleware('throttle:20,1')->name('pos.store');
-    Route::get('/dashboard/poll', [DashboardController::class, 'poll'])->name('dashboard.poll');
     Route::get('/pesanan/{order}/bukti-pembayaran', [PaymentProofController::class, 'show'])->name('orders.payment-proof.show');
     Route::post('/pesanan/{order}/konfirmasi-pembayaran', [OrderOperationsController::class, 'confirmPayment'])->name('orders.confirm-payment');
     Route::post('/pesanan/{order}/status/{status}', [OrderOperationsController::class, 'updateStatus'])->name('orders.status');
-    Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
-    Route::resource('variants', VariantController::class)->except('show');
-    Route::resource('levels', LevelController::class)->except('show');
-    Route::resource('toppings', ToppingController::class)->except('show');
-    Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
-    Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
-    Route::patch('/staff/{user}', [StaffController::class, 'update'])->whereNumber('user')->name('staff.update');
+    Route::get('/pesanan/{order}/cetak/bill', [PosOrderController::class, 'printBill'])->name('orders.print-bill');
+    Route::get('/pesanan/{order}/cetak/dapur', [PosOrderController::class, 'printKitchen'])->name('orders.print-kitchen');
+    Route::get('/pesanan/{order}/cetak/gabungan', [PosOrderController::class, 'printCombined'])->name('orders.print-combined');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    Route::middleware('admin')->group(function (): void {
+        Route::get('/laporan/penjualan', [SalesReportController::class, 'index'])->name('reports.sales');
+        Route::get('/laporan/penjualan/export', [SalesReportController::class, 'export'])->name('reports.sales.export');
+        Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+        Route::resource('variants', VariantController::class)->except('show');
+        Route::resource('levels', LevelController::class)->except('show');
+        Route::resource('toppings', ToppingController::class)->except('show');
+        Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+        Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+        Route::patch('/staff/{user}', [StaffController::class, 'update'])->whereNumber('user')->name('staff.update');
+        Route::post('/staff/{user}/reset-password', [StaffController::class, 'resetPassword'])->whereNumber('user')->name('staff.reset-password');
+    });
+
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
