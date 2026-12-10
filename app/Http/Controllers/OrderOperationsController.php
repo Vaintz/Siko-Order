@@ -23,7 +23,7 @@ class OrderOperationsController extends Controller
     public function confirmPayment(Order $order): RedirectResponse
     {
         $this->ensureOrderAccess($order);
-        $confirmedOrder = DB::transaction(function () use ($order): Order {
+        $confirmedOrder = DB::transaction(function () use ($order, $data): Order {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $this->ensureOrderAccess($lockedOrder);
             abort_unless($lockedOrder->order_status === Order::STATUS_PENDING, 422, 'Pembayaran hanya dapat dikonfirmasi untuk pesanan yang masih menunggu.');
