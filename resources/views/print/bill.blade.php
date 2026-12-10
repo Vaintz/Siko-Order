@@ -4,7 +4,7 @@
     <label>Ukuran kertas <select id="paper-size" onchange="setPaper(this.value)"><option value="80">80 mm</option><option value="58">58 mm</option></select></label>
     <button onclick="window.print()">Cetak / Simpan PDF</button>
 </div><main class="sheet"><div class="receipt">
-    <div class="center"><img src="{{ asset('images/logo.webp') }}" alt="Mie Siko" class="logo"><strong>MIE SIKO</strong><div>BUKTI PEMESANAN TAKE AWAY</div></div>
+    <div class="center"><img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Mie Siko" class="logo"><strong>MIE SIKO</strong><div>BUKTI PEMESANAN TAKE AWAY</div></div>
     <hr>
     <div class="center queue">{{ $order->queue_number }}</div>
     <div>Tanggal: {{ $order->created_at->format('d/m/Y H:i') }}</div>
