@@ -37,7 +37,7 @@ class OrderOperationsTest extends TestCase
         $this->actingAs($cashier)->post(route('orders.confirm-payment', $order))
             ->assertRedirect()
             ->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID]);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID, 'user_id' => $cashier->id]);
         Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email));
         $this->assertNotNull($order->fresh()->receipt_sent_at);
 
@@ -104,5 +104,28 @@ class OrderOperationsTest extends TestCase
         $this->getJson(route('dashboard.poll'))
             ->assertOk()
             ->assertJsonPath('latest_order_id', $order->id);
+    }
+    public function test_cashier_dashboard_only_shows_owned_orders_and_unassigned_web_orders(): void
+    {
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $otherCashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $ownOrder = Order::factory()->create(['user_id' => $cashier->id, 'queue_number' => 'MS-101']);
+        $unassignedWebOrder = Order::factory()->create(['user_id' => null, 'order_source' => Order::SOURCE_WEB, 'queue_number' => 'MS-102']);
+        Order::factory()->create(['user_id' => $otherCashier->id, 'queue_number' => 'MS-103']);
+
+        $this->actingAs($cashier)->get(route('dashboard'))
+            ->assertOk()->assertSee('MS-101')->assertSee('MS-102')->assertDontSee('MS-103');
+        $this->getJson(route('dashboard.poll'))->assertOk()
+            ->assertJsonPath('latest_order_id', max($ownOrder->id, $unassignedWebOrder->id));
+    }
+
+    public function test_cashier_cannot_update_an_order_assigned_to_another_cashier(): void
+    {
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $otherCashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $order = Order::factory()->create(['user_id' => $otherCashier->id]);
+
+        $this->actingAs($cashier)->post(route('orders.status', [$order, Order::STATUS_COOKING]))
+            ->assertForbidden();
     }
 }
