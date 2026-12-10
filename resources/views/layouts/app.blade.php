@@ -16,7 +16,8 @@
         </a>
         <nav class="flex flex-wrap items-center justify-end gap-2 text-sm sm:gap-3">
             @auth
-                <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 hover:bg-[#f6f3ef]">Dashboard / Pesanan</a>
+                <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 hover:bg-[#f6f3ef]">Dashboard</a>
+                <a href="{{ route('orders.index') }}" class="rounded-lg px-3 py-2 hover:bg-[#f6f3ef]">Daftar Pesanan</a>
                 <a href="{{ route('pos.create') }}" class="rounded-lg px-3 py-2 hover:bg-[#f6f3ef]">POS Kasir</a>
                 @if (auth()->user()->isAdmin())
                     <details class="relative">
