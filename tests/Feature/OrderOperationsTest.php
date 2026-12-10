@@ -132,4 +132,14 @@ class OrderOperationsTest extends TestCase
         $this->actingAs($cashier)->post(route('orders.status', [$order, Order::STATUS_COOKING]))
             ->assertForbidden();
     }
+    public function test_order_history_is_limited_to_the_logged_in_cashier(): void
+    {
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $otherCashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        Order::factory()->create(['user_id' => $cashier->id, 'queue_number' => 'MS-201']);
+        Order::factory()->create(['user_id' => $otherCashier->id, 'queue_number' => 'MS-202']);
+
+        $this->actingAs($cashier)->get(route('orders.index'))
+            ->assertOk()->assertSee('MS-201')->assertDontSee('MS-202');
+    }
 }
