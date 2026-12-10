@@ -10,15 +10,12 @@
 </head>
 <body class="min-h-screen bg-[#f6f3ef] text-[#211d1d] antialiased">
     <header class="border-b border-[#e7dfd8] bg-white">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
-            <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}" class="flex items-center gap-3">
-                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="h-14 w-14 rounded-full object-cover">
-                <span>
-                    <span class="block text-sm font-bold uppercase tracking-wide text-[#762b36]">Mie Siko</span>
-                    <span class="mt-1 block text-xs text-[#746b67]">{{ auth()->check() ? 'Panel operasional' : 'Pemesanan Take Away' }}</span>
-                </span>
+        <div class="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 py-2">
+            <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}" class="flex shrink-0 items-center">
+                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Mie Siko" class="h-16 w-16 object-contain sm:h-[4.5rem] sm:w-[4.5rem]">
+                <span class="ml-3 hidden text-xs font-medium tracking-wide text-[#746b67] sm:inline">{{ auth()->check() ? 'PANEL OPERASIONAL' : 'PESAN ONLINE · TAKE AWAY' }}</span>
             </a>
-            <nav class="flex items-center gap-4 text-sm">
+            <nav class="flex flex-wrap items-center justify-end gap-2 text-sm sm:gap-4">
                 @auth
                     <a href="{{ route('dashboard') }}" class="hover:text-[#762b36]">Dashboard</a>
                     <a href="{{ route('menu.index') }}" class="hover:text-[#762b36]">Menu</a>
