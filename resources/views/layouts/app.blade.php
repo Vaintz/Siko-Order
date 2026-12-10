@@ -5,20 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/webp" href="{{ asset('images/mie-siko-logo.webp') }}">
-    <title>@yield('title', 'Mie Siko')</title>
+    <title>@yield('title', 'MIESIKO')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#f6f3ef] text-[#211d1d] antialiased">
     <header class="border-b border-[#e7dfd8] bg-white">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
-            <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}" class="flex items-center gap-3">
-                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="h-14 w-14 rounded-full object-cover">
-                <span>
-                    <span class="block text-sm font-bold uppercase tracking-wide text-[#762b36]">Mie Siko</span>
-                    <span class="mt-1 block text-xs text-[#746b67]">{{ auth()->check() ? 'Panel operasional' : 'Pemesanan Take Away' }}</span>
-                </span>
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
+            <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}" class="flex shrink-0 items-center">
+                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="MIESIKO - Pesan online, Take Away" class="h-auto w-44 object-contain sm:w-52">
             </a>
-            <nav class="flex items-center gap-4 text-sm">
+            <nav class="flex flex-wrap items-center justify-end gap-2 text-sm sm:gap-4">
                 @auth
                     <a href="{{ route('dashboard') }}" class="hover:text-[#762b36]">Dashboard</a>
                     <a href="{{ route('menu.index') }}" class="hover:text-[#762b36]">Menu</a>
