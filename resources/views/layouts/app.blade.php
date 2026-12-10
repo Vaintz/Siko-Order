@@ -4,15 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/webp" href="{{ asset('images/mie-siko-logo.webp') }}">
     <title>@yield('title', 'Mie Siko')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#f6f3ef] text-[#211d1d] antialiased">
     <header class="border-b border-[#e7dfd8] bg-white">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-            <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}">
-                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#762b36]">Mie Siko</p>
-                <p class="mt-1 text-sm text-[#746b67]">{{ auth()->check() ? 'Panel operasional' : 'Pemesanan Take Away' }}</p>
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
+            <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}" class="flex items-center gap-3">
+                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="h-14 w-14 rounded-full object-cover">
+                <span>
+                    <span class="block text-sm font-bold uppercase tracking-wide text-[#762b36]">Mie Siko</span>
+                    <span class="mt-1 block text-xs text-[#746b67]">{{ auth()->check() ? 'Panel operasional' : 'Pemesanan Take Away' }}</span>
+                </span>
             </a>
             <nav class="flex items-center gap-4 text-sm">
                 @auth
