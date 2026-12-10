@@ -30,7 +30,7 @@ class OrderOperationsController extends Controller
             $this->ensureOrderAccess($lockedOrder);
             abort_unless($lockedOrder->order_status === Order::STATUS_PENDING, 422, 'Pembayaran hanya dapat dikonfirmasi untuk pesanan yang masih menunggu.');
             abort_if($lockedOrder->payment_status === Order::PAYMENT_PAID, 422, 'Pembayaran pesanan ini sudah dikonfirmasi.');
-            if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
+            if ($lockedOrder->payment_method === Order::PAYMENT_CASH_KASIR && ! isset($data['counter_payment_method'])) {\n                throw ValidationException::withMessages(['counter_payment_method' => 'Pilih tunai atau QRIS untuk mencatat pembayaran di kasir.']);\n            }\n            if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
                 abort(422, 'Bukti pembayaran QRIS harus diterima sebelum dikonfirmasi.');
             }
             $lockedOrder->update([
