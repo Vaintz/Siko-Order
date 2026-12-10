@@ -10,17 +10,17 @@
 </head>
 <body class="min-h-screen bg-[#f6f3ef] text-[#211d1d] antialiased">
     <main class="flex min-h-screen items-center justify-center px-5 py-10">
-        <section class="w-full max-w-md overflow-hidden rounded-3xl border border-[#e7dfd8] bg-white shadow-[0_18px_55px_rgba(68,35,35,0.08)]">
+        <section class="w-full max-w-sm overflow-hidden rounded-3xl border border-[#e7dfd8] bg-white shadow-[0_18px_55px_rgba(68,35,35,0.08)]">
             <div class="h-2 bg-[#762b36]"></div>
-            <div class="p-8 sm:p-10">
-                <div class="mb-8 text-center">
+            <div class="p-6 sm:p-8">
+                <div class="mb-6 text-center">
                     <img
                         src="{{ asset('images/logo.webp') }}"
                         alt="MIESIKO - Pesan online, Take Away"
-                        class="mx-auto h-auto w-28 max-w-full object-contain"
+                        style="display:block;width:88px;max-width:100%;height:auto;margin:0 auto;"
                     >
-                    <div class="mx-auto mt-6 h-px w-12 bg-[#e7dfd8]"></div>
-                    <h1 class="mt-5 text-2xl font-semibold tracking-tight">Selamat datang</h1>
+                    <div class="mx-auto mt-4 h-px w-12 bg-[#e7dfd8]"></div>
+                    <h1 class="mt-4 text-xl font-semibold tracking-tight">Selamat datang</h1>
                     <p class="mt-2 text-sm leading-6 text-[#746b67]">Masuk ke panel operasional MIESIKO.</p>
                 </div>
 
@@ -30,7 +30,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
+                <form method="POST" action="{{ route('login.store') }}" class="space-y-4">
                     @csrf
                     <div>
                         <label for="email" class="mb-2 block text-sm font-medium text-[#393131]">Email</label>
@@ -43,7 +43,7 @@
                             autofocus
                             autocomplete="username"
                             placeholder="nama@email.com"
-                            class="w-full rounded-xl border border-[#ddd4ce] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#aaa09a] focus:border-[#762b36] focus:ring-4 focus:ring-[#762b36]/10"
+                            class="w-full rounded-xl border border-[#ddd4ce] bg-white px-4 py-2.5 text-sm outline-none transition placeholder:text-[#aaa09a] focus:border-[#762b36] focus:ring-4 focus:ring-[#762b36]/10"
                         >
                     </div>
                     <div>
@@ -69,13 +69,13 @@
                     </label>
                     <button
                         type="submit"
-                        class="w-full rounded-xl bg-[#762b36] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#60212b] focus:outline-none focus:ring-4 focus:ring-[#762b36]/20"
+                        class="w-full rounded-xl bg-[#762b36] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#60212b] focus:outline-none focus:ring-4 focus:ring-[#762b36]/20"
                     >
                         Masuk
                     </button>
                 </form>
 
-                <p class="mt-7 text-center text-xs text-[#8a817c]">Akses khusus admin dan kasir.</p>
+                <p class="mt-5 text-center text-xs text-[#8a817c]">Akses khusus admin dan kasir.</p>
             </div>
         </section>
     </main>
