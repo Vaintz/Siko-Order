@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/webp" href="{{ asset('images/mie-siko-logo.webp') }}">
+    <link rel="icon" type="image/webp" href="{{ asset('images/miesiko-favicon.webp') }}">
     <title>Menu - MIESIKO</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -11,7 +11,7 @@
 <header class="border-b border-[#e7dfd8] bg-white">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
         <a href="{{ route('storefront.index') }}" class="flex shrink-0 items-center">
-            <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="MIESIKO - Pesan online, Take Away" class="h-auto w-36 object-contain sm:w-40">
+            <img src="{{ asset('images/miesiko-favicon.webp') }}" alt="MIESIKO - Pesan online, Take Away" class="h-auto w-28 object-contain sm:w-32">
         </a>
         <a href="{{ route('cart.index') }}" class="rounded-xl bg-[#762b36] px-4 py-2 text-sm font-semibold text-white">Keranjang</a>
     </div>
