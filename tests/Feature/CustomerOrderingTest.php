@@ -22,6 +22,26 @@ class CustomerOrderingTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_checkout_shows_only_online_qris_or_pay_at_counter(): void
+    {
+        $variant = Variant::factory()->create(['is_available' => true]);
+        $level = Level::factory()->create(['is_available' => true]);
+
+        $this->post(route('cart.store'), [
+            'variant_id' => $variant->id,
+            'level_id' => $level->id,
+            'qty' => 1,
+        ])->assertRedirect(route('cart.index'));
+
+        $this->get(route('checkout.create'))
+            ->assertOk()
+            ->assertSee('QRIS Online')
+            ->assertSee('Bayar di Kasir')
+            ->assertSee('Bisa tunai atau QRIS')
+            ->assertDontSee('Bayar di kasir — Tunai')
+            ->assertDontSee('Bayar di kasir — QRIS');
+    }
+
     public function test_customer_can_add_items_and_checkout_with_server_calculated_total(): void
     {
         $variant = Variant::factory()->create(['base_price' => 10000, 'is_available' => true]);
