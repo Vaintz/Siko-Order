@@ -15,8 +15,8 @@
             <div class="p-6 sm:p-8">
                 <div class="mb-6 text-center">
                     <img
-                        src="{{ asset('images/mie-siko-logo.webp') }}"
-                        alt="MIESIKO - Pesan online, Take Away"
+                        src="{{ asset('images/logo.webp') }}"
+                        alt="MIESIKO"
                         style="display:block;width:88px;max-width:100%;height:auto;margin:0 auto;"
                     >
                     <div class="mx-auto mt-4 h-px w-12 bg-[#e7dfd8]"></div>
