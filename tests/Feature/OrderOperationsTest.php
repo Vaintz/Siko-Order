@@ -59,6 +59,8 @@ class OrderOperationsTest extends TestCase
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
             'payment_status' => Order::PAYMENT_UNPAID,
+            'user_id' => null,
+            'order_source' => Order::SOURCE_WEB,
         ]);
 
         $this->actingAs($cashier)
