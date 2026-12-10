@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\OrderReceiptMail;
 use App\Mail\OrderReadyMail;
+use App\Mail\OrderReceiptMail;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -35,19 +35,27 @@ class OrderOperationsController extends Controller
                 'payment_status' => Order::PAYMENT_PAID,
                 'user_id' => $lockedOrder->user_id ?? auth()->id(),
             ]);
+
             return $lockedOrder->fresh(['items.variant', 'items.level', 'user']);
         });
 
+        $kitchenPreview = [
+            'print_kitchen_url' => route('orders.print-kitchen', $confirmedOrder),
+            'print_kitchen_queue' => $confirmedOrder->queue_number,
+        ];
+
         if (! $confirmedOrder->customer_email) {
-            return back()->with('success', 'Pembayaran '.$confirmedOrder->queue_number.' dikonfirmasi. Email pelanggan tidak tersedia.');
+            return back()->with($kitchenPreview + ['success' => 'Pembayaran '.$confirmedOrder->queue_number.' dikonfirmasi. Email pelanggan tidak tersedia.']);
         }
         try {
             Mail::to($confirmedOrder->customer_email)->send(new OrderReceiptMail($confirmedOrder));
             $confirmedOrder->update(['receipt_sent_at' => now()]);
-            return back()->with('success', 'Pembayaran '.$confirmedOrder->queue_number.' dikonfirmasi dan struk berhasil dikirim.');
+
+            return back()->with($kitchenPreview + ['success' => 'Pembayaran '.$confirmedOrder->queue_number.' dikonfirmasi dan struk berhasil dikirim.']);
         } catch (Throwable $exception) {
             Log::error('Gagal mengirim struk pesanan.', ['order_id' => $confirmedOrder->id, 'exception' => $exception->getMessage()]);
-            return back()->with('error', 'Pembayaran dikonfirmasi, tetapi email struk gagal dikirim.');
+
+            return back()->with($kitchenPreview + ['error' => 'Pembayaran dikonfirmasi, tetapi email struk gagal dikirim.']);
         }
     }
 
@@ -67,6 +75,7 @@ class OrderOperationsController extends Controller
                 throw ValidationException::withMessages(['payment' => 'Pembayaran harus dikonfirmasi sebelum pesanan mulai dimasak.']);
             }
             $lockedOrder->update(['order_status' => $status, 'user_id' => $lockedOrder->user_id ?? auth()->id()]);
+
             return $lockedOrder->fresh(['items.variant', 'items.level', 'user']);
         });
 
@@ -75,9 +84,11 @@ class OrderOperationsController extends Controller
                 Mail::to($updatedOrder->customer_email)->send(new OrderReadyMail($updatedOrder));
             } catch (Throwable $exception) {
                 Log::error('Gagal mengirim notifikasi pesanan siap diambil.', ['order_id' => $updatedOrder->id, 'exception' => $exception->getMessage()]);
+
                 return back()->with('error', 'Status pesanan diperbarui, tetapi email notifikasi gagal dikirim.');
             }
         }
+
         return back()->with('success', 'Status pesanan '.$updatedOrder->queue_number.' diperbarui.');
     }
 }

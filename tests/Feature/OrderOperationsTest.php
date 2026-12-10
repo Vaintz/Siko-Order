@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Mail\OrderReceiptMail;
 use App\Mail\OrderReadyMail;
+use App\Mail\OrderReceiptMail;
 use App\Models\Level;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -38,7 +38,9 @@ class OrderOperationsTest extends TestCase
 
         $this->actingAs($cashier)->post(route('orders.confirm-payment', $order))
             ->assertRedirect()
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('print_kitchen_url', route('orders.print-kitchen', $order))
+            ->assertSessionHas('print_kitchen_queue', $order->queue_number);
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID, 'user_id' => $cashier->id]);
         Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email));
         $this->assertNotNull($order->fresh()->receipt_sent_at);
@@ -109,6 +111,7 @@ class OrderOperationsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('latest_order_id', $order->id);
     }
+
     public function test_cashier_dashboard_only_shows_owned_orders_and_unassigned_web_orders(): void
     {
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
@@ -132,6 +135,7 @@ class OrderOperationsTest extends TestCase
         $this->actingAs($cashier)->post(route('orders.status', [$order, Order::STATUS_COOKING]))
             ->assertForbidden();
     }
+
     public function test_order_history_is_limited_to_the_logged_in_cashier(): void
     {
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
@@ -141,5 +145,26 @@ class OrderOperationsTest extends TestCase
 
         $this->actingAs($cashier)->get(route('orders.index'))
             ->assertOk()->assertSee('MS-201')->assertDontSee('MS-202');
+    }
+
+    public function test_sidebar_shows_grouped_menus_for_admin_and_simplified_menus_for_cashier(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+
+        $this->actingAs($admin)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Operasional')
+            ->assertSee('Kelola Menu')
+            ->assertSee('Laporan');
+
+        $this->actingAs($cashier)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Dashboard')
+            ->assertSee('POS Kasir')
+            ->assertSee('Daftar Pesanan')
+            ->assertSee('Profil / Ganti Password')
+            ->assertDontSee('Kelola Menu')
+            ->assertDontSee('Laporan Penjualan');
     }
 }

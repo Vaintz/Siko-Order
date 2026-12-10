@@ -15,6 +15,13 @@ class LevelController extends Controller
         abort_unless(auth()->user()->isAdmin(), 403);
     }
 
+    public function index(): RedirectResponse
+    {
+        $this->authorizeAdmin();
+
+        return redirect()->to(route('menu.index').'#levels');
+    }
+
     public function create(): View
     {
         $this->authorizeAdmin();

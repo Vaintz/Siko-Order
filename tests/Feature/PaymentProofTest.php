@@ -78,5 +78,15 @@ class PaymentProofTest extends TestCase
         $this->actingAs($cashier)
             ->get(route('orders.payment-proof.show', $order))
             ->assertOk();
+
+        $otherCashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $assignedOrder = Order::factory()->create([
+            'user_id' => $otherCashier->id,
+            'order_source' => Order::SOURCE_WEB,
+            'payment_proof' => 'payment-proofs/proof.jpg',
+        ]);
+        $this->actingAs($cashier)
+            ->get(route('orders.payment-proof.show', $assignedOrder))
+            ->assertForbidden();
     }
 }

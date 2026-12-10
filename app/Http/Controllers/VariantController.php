@@ -15,6 +15,13 @@ class VariantController extends Controller
         abort_unless(auth()->user()->isAdmin(), 403);
     }
 
+    public function index(): RedirectResponse
+    {
+        $this->authorizeAdmin();
+
+        return redirect()->to(route('menu.index').'#variants');
+    }
+
     public function create(): View
     {
         $this->authorizeAdmin();

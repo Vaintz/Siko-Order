@@ -58,4 +58,18 @@ class MenuManagementTest extends TestCase
         $this->assertDatabaseHas('levels', ['name' => 'Level 1 - Setek Seh', 'extra_price' => 0]);
         $this->assertDatabaseHas('toppings', ['name' => 'Telur', 'extra_price' => 3000]);
     }
+
+    public function test_admin_menu_submenu_index_routes_redirect_to_menu_sections_and_cashier_is_forbidden(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+
+        $this->actingAs($admin)->get(route('variants.index'))->assertRedirect(route('menu.index').'#variants');
+        $this->actingAs($admin)->get(route('levels.index'))->assertRedirect(route('menu.index').'#levels');
+        $this->actingAs($admin)->get(route('toppings.index'))->assertRedirect(route('menu.index').'#toppings');
+
+        $this->actingAs($cashier)->get(route('variants.index'))->assertForbidden();
+        $this->actingAs($cashier)->get(route('levels.index'))->assertForbidden();
+        $this->actingAs($cashier)->get(route('toppings.index'))->assertForbidden();
+    }
 }
