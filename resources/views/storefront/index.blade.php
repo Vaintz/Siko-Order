@@ -4,15 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/webp" href="{{ asset('images/mie-siko-logo.webp') }}">
-    <title>Pesan Menu - Mie Siko</title>
+    <title>Menu - MIESIKO</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#f7f4f0] text-[#211d1d] antialiased">
 <header class="border-b border-[#e7dfd8] bg-white">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-        <a href="{{ route('storefront.index') }}" class="flex items-center gap-3">
-            <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="h-14 w-14 rounded-full object-cover">
-            <span><span class="block text-lg font-bold tracking-tight text-[#762b36]">MIE SIKO</span><span class="block text-xs text-[#746b67]">Pesan online · Take Away</span></span>
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <a href="{{ route('storefront.index') }}" class="flex shrink-0 items-center">
+            <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="MIESIKO - Pesan online, Take Away" class="h-auto w-44 object-contain sm:w-52">
         </a>
         <a href="{{ route('cart.index') }}" class="rounded-xl bg-[#762b36] px-4 py-2 text-sm font-semibold text-white">Keranjang</a>
     </div>
@@ -20,7 +19,7 @@
 <main class="mx-auto max-w-6xl px-5 py-8">
     <section class="rounded-3xl bg-[#762b36] px-6 py-8 text-white sm:px-10">
         <p class="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">Menu pilihan</p>
-        <h1 class="mt-2 text-3xl font-bold sm:text-4xl">Nikmati Mie Siko</h1>
+        <h1 class="mt-2 text-3xl font-bold sm:text-4xl">Nikmati MIESIKO</h1>
         <p class="mt-3 max-w-xl text-sm leading-6 text-white/80">Pilih mie favoritmu, tentukan level pedas, lalu tambahkan topping sesuai selera.</p>
     </section>
     @if (session('error'))<p class="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">{{ session('error') }}</p>@endif
@@ -50,6 +49,6 @@
         </div>
     </section>
 </main>
-<footer class="mt-12 border-t border-[#e7dfd8] bg-white py-6 text-center text-xs text-[#746b67]">Mie Siko · Pemesanan Take Away</footer>
+<footer class="mt-12 border-t border-[#e7dfd8] bg-white py-6 text-center text-xs text-[#746b67]">MIESIKO · Pemesanan Take Away</footer>
 </body>
 </html>
