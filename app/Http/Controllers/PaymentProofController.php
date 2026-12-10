@@ -56,7 +56,11 @@ class PaymentProofController extends Controller
     public function show(Request $request, Order $order): StreamedResponse
     {
         $user = $request->user();
-        abort_unless($user->isAdmin() || $order->user_id === $user->id || ($order->order_source === Order::SOURCE_WEB && $order->user_id === null), 403);
+        $canViewAsCashier = $user->isKasir()
+            && ($order->user_id === $user->id
+                || ($order->order_source === Order::SOURCE_WEB && $order->user_id === null));
+
+        abort_unless($user->isAdmin() || $canViewAsCashier, 403);
         abort_unless($order->payment_proof && Storage::disk('local')->exists($order->payment_proof), 404);
 
         return Storage::disk('local')->response($order->payment_proof);
