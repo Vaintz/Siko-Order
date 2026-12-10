@@ -36,16 +36,15 @@
                 <legend class="mb-3 text-sm font-semibold text-[#1e1918]">Pilih Metode Pembayaran</legend>
                 <div class="space-y-2.5">
                     <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#ebe3db] bg-[#fcfaf8] p-4 transition hover:border-[#762b36]/40 has-checked:border-[#762b36] has-checked:bg-[#fdf4f3]">
-                        <input type="radio" name="payment_method" value="qris_app" checked class="mt-1 h-4 w-4 text-[#762b36] focus:ring-[#762b36]">
-                        <span><strong class="block text-sm font-semibold text-[#1e1918]">QRIS Online</strong><small class="text-xs text-[#6d645f]">Scan QR langsung dan konfirmasi otomatis</small></span>
+                        <input type="radio" name="payment_method" value="qris_app" {{ old('payment_method', 'qris_app') === 'qris_app' ? 'checked' : '' }} class="mt-1 h-4 w-4 text-[#762b36] focus:ring-[#762b36]">
+                        <span><strong class="block text-sm font-semibold text-[#1e1918]">QRIS Online</strong><small class="text-xs text-[#6d645f]">Bayar langsung dari HP melalui QRIS.</small></span>
                     </label>
                     <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#ebe3db] bg-[#fcfaf8] p-4 transition hover:border-[#762b36]/40 has-checked:border-[#762b36] has-checked:bg-[#fdf4f3]">
-                        <input type="radio" name="payment_method" value="cash_kasir" class="mt-1 h-4 w-4 text-[#762b36] focus:ring-[#762b36]">
-                        <span><strong class="block text-sm font-semibold text-[#1e1918]">Bayar di kasir — Tunai</strong><small class="text-xs text-[#6d645f]">Bayar tunai di kasir sebelum pesanan dimasak</small></span>
-                    </label>
-                    <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#ebe3db] bg-[#fcfaf8] p-4 transition hover:border-[#762b36]/40 has-checked:border-[#762b36] has-checked:bg-[#fdf4f3]">
-                        <input type="radio" name="payment_method" value="qris_kasir" class="mt-1 h-4 w-4 text-[#762b36] focus:ring-[#762b36]">
-                        <span><strong class="block text-sm font-semibold text-[#1e1918]">Bayar di kasir — QRIS</strong><small class="text-xs text-[#6d645f]">Scan QRIS di meja kasir saat konfirmasi</small></span>
+                        <input type="radio" name="payment_method" value="cash_kasir" {{ old('payment_method') === 'cash_kasir' ? 'checked' : '' }} class="mt-1 h-4 w-4 text-[#762b36] focus:ring-[#762b36]">
+                        <span>
+                            <strong class="block text-sm font-semibold text-[#1e1918]">Bayar di Kasir</strong>
+                            <small class="text-xs text-[#6d645f]">Bayar saat mengambil pesanan. Bisa tunai atau QRIS.</small>
+                        </span>
                     </label>
                 </div>
             </fieldset>
