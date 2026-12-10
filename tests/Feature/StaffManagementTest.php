@@ -39,18 +39,11 @@ class StaffManagementTest extends TestCase
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
 
         $this->actingAs($admin)->patch(route('staff.update', $cashier), [
-            'name' => 'Kasir Diperbarui',
-            'email' => 'kasir.updated@example.test',
             'is_active' => '0',
-            'password' => '',
-            'password_confirmation' => '',
         ])->assertRedirect(route('staff.index'));
 
         $this->assertDatabaseHas('users', [
             'id' => $cashier->id,
-            'name' => 'Kasir Diperbarui',
-            'email' => 'kasir.updated@example.test',
-            'role' => User::ROLE_KASIR,
             'is_active' => false,
         ]);
     }
@@ -74,11 +67,34 @@ class StaffManagementTest extends TestCase
         $anotherAdmin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)->patch(route('staff.update', $anotherAdmin), [
-            'name' => 'Diubah',
-            'email' => 'changed@example.test',
             'is_active' => '0',
-            'password' => '',
-            'password_confirmation' => '',
         ])->assertNotFound();
+    }
+    public function test_admin_can_reset_cashier_password_with_one_time_temporary_password(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+
+        $this->actingAs($admin)->post(route('staff.reset-password', $cashier))
+            ->assertRedirect(route('staff.index'))
+            ->assertSessionHas('temporary_password');
+
+        $temporaryPassword = session('temporary_password.password');
+        $this->assertNotEmpty($temporaryPassword);
+        $this->assertTrue(Hash::check($temporaryPassword, $cashier->fresh()->password));
+    }
+
+    public function test_cashier_can_change_own_password_from_profile(): void
+    {
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR, 'password' => 'password-lama']);
+
+        $this->actingAs($cashier)->get(route('profile.edit'))->assertOk();
+        $this->put(route('profile.password'), [
+            'current_password' => 'password-lama',
+            'password' => 'password-baru-123',
+            'password_confirmation' => 'password-baru-123',
+        ])->assertRedirect();
+
+        $this->assertTrue(Hash::check('password-baru-123', $cashier->fresh()->password));
     }
 }
