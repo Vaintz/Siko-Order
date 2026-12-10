@@ -25,5 +25,5 @@ function setPaper(width) {
     if (!style) { style = document.createElement('style'); style.id = 'paper-dimensions'; document.head.appendChild(style); }
     style.textContent = width === '58' ? '@page{size:58mm auto;margin:2mm}.sheet{width:54mm}' : '@page{size:80mm auto;margin:3mm}.sheet{width:74mm}';
 }
-window.addEventListener('load',()=>{setPaper('80');setTimeout(()=>window.print(),250)});
+window.addEventListener('load',()=>setPaper('80'));
 </script></body></html>
