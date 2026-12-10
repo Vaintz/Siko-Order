@@ -12,7 +12,7 @@
     <header class="border-b border-[#e7dfd8] bg-white">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
             <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}" class="flex shrink-0 items-center">
-                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="MIESIKO - Pesan online, Take Away" class="h-auto w-28 object-contain sm:w-32">
+                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="MIESIKO - Pesan online, Take Away" class="h-auto w-32 object-contain sm:w-40">
             </a>
             <nav class="flex flex-wrap items-center justify-end gap-2 text-sm sm:gap-4">
                 @auth
