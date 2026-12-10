@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/webp" href="{{ asset('images/mie-siko-logo.webp') }}">
 <title>Masuk - Mie Siko</title>@vite(['resources/css/app.css', 'resources/js/app.js'])</head>
 <body class="min-h-screen bg-[#f6f3ef] text-[#211d1d] antialiased">
 <main class="flex min-h-screen items-center justify-center px-5 py-12">
 <section class="w-full max-w-md rounded-3xl border border-[#e7dfd8] bg-white p-8 shadow-sm sm:p-10">
-<div class="mb-8"><p class="text-sm font-semibold uppercase tracking-[0.24em] text-[#762b36]">Mie Siko</p>
-<h1 class="mt-3 text-3xl font-semibold tracking-tight">Selamat datang</h1>
+<div class="mb-8 text-center">
+<img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="mx-auto h-28 w-28 rounded-full object-cover">
+<h1 class="mt-5 text-3xl font-semibold tracking-tight">Selamat datang</h1>
 <p class="mt-2 text-sm leading-6 text-[#746b67]">Masuk ke panel operasional Mie Siko.</p></div>
 @if ($errors->any())<div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</div>@endif
 <form method="POST" action="{{ route('login.store') }}" class="space-y-5">@csrf
