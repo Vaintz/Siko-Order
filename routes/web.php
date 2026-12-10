@@ -26,6 +26,8 @@ Route::patch('/keranjang/{key}', [CartController::class, 'update'])->name('cart.
 Route::delete('/keranjang/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+Route::get('/lacak-pesanan', [OrderTrackingController::class, 'lookupForm'])->name('orders.lookup');
+Route::post('/lacak-pesanan', [OrderTrackingController::class, 'lookup'])->middleware('throttle:10,1')->name('orders.lookup.submit');
 Route::get('/pesanan/{token}', [OrderTrackingController::class, 'show'])->name('orders.track');
 Route::post('/pesanan/{token}/bukti-pembayaran', [PaymentProofController::class, 'store'])->middleware('throttle:5,1')->name('orders.payment-proof.store');
 
