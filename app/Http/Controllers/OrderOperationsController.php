@@ -22,18 +22,30 @@ class OrderOperationsController extends Controller
         abort_unless($user->isAdmin() || $order->user_id === $user->id || ($order->order_source === Order::SOURCE_WEB && $order->user_id === null), 403);
     }
 
-    public function confirmPayment(Order $order): RedirectResponse
+    public function confirmPayment(Request $request, Order $order): RedirectResponse
     {
+        $data = $request->validate([
+            'counter_payment_method' => ['nullable', Rule::in([Order::PAYMENT_CASH_KASIR, Order::PAYMENT_QRIS_KASIR])],
+        ]);
+
         $this->ensureOrderAccess($order);
         $confirmedOrder = DB::transaction(function () use ($order, $data): Order {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $this->ensureOrderAccess($lockedOrder);
             abort_unless($lockedOrder->order_status === Order::STATUS_PENDING, 422, 'Pembayaran hanya dapat dikonfirmasi untuk pesanan yang masih menunggu.');
             abort_if($lockedOrder->payment_status === Order::PAYMENT_PAID, 422, 'Pembayaran pesanan ini sudah dikonfirmasi.');
-            if ($lockedOrder->payment_method === Order::PAYMENT_CASH_KASIR && ! isset($data['counter_payment_method'])) {\n                throw ValidationException::withMessages(['counter_payment_method' => 'Pilih tunai atau QRIS untuk mencatat pembayaran di kasir.']);\n            }\n            if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
+            if ($lockedOrder->payment_method === Order::PAYMENT_CASH_KASIR && ! isset($data['counter_payment_method'])) {
+                throw ValidationException::withMessages(['counter_payment_method' => 'Pilih tunai atau QRIS untuk mencatat pembayaran di kasir.']);
+            }\n            if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
                 abort(422, 'Bukti pembayaran QRIS harus diterima sebelum dikonfirmasi.');
             }
+            $paymentMethod = $lockedOrder->payment_method;
+            if ($paymentMethod === Order::PAYMENT_CASH_KASIR && isset($data['counter_payment_method'])) {
+                $paymentMethod = $data['counter_payment_method'];
+            }
+
             $lockedOrder->update([
+                'payment_method' => $paymentMethod,
                 'payment_status' => Order::PAYMENT_PAID,
                 'user_id' => $lockedOrder->user_id ?? auth()->id(),
             ]);
