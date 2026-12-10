@@ -7,7 +7,7 @@
 </head>
 <body style="margin:0;padding:24px;background:#f6f3ef;color:#211d1d;font-family:Arial,sans-serif">
     <div style="max-width:600px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e7dfd8;border-radius:16px">
-        <p style="margin:0;color:#762b36;font-size:12px;font-weight:bold;letter-spacing:3px">MIE SIKO</p>
+        <div style="text-align:center;margin-bottom:18px"><img src="{{ url('images/logo.webp') }}" alt="Mie Siko" width="120" style="display:block;width:120px;height:auto;margin:0 auto 10px;filter:grayscale(1) contrast(2)"><p style="margin:0;color:#762b36;font-size:12px;font-weight:bold;letter-spacing:3px">MIE SIKO</p></div>
         <h1 style="margin:12px 0 4px;font-size:24px">Pembayaran diterima</h1>
         <p style="margin:0 0 24px;color:#746b67">Terima kasih telah memesan. Berikut struk pesanan Anda.</p>
         <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
