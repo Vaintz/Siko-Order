@@ -24,6 +24,8 @@ class OrderOperationsTest extends TestCase
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
             'payment_status' => Order::PAYMENT_UNPAID,
+            'user_id' => null,
+            'order_source' => Order::SOURCE_WEB,
         ]);
         $variant = Variant::factory()->create();
         $level = Level::factory()->create();
@@ -76,7 +78,7 @@ class OrderOperationsTest extends TestCase
     public function test_order_cannot_start_cooking_before_payment_is_confirmed(): void
     {
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
-        $order = Order::factory()->create(['payment_status' => Order::PAYMENT_UNPAID]);
+        $order = Order::factory()->create(['payment_status' => Order::PAYMENT_UNPAID, 'user_id' => $cashier->id]);
 
         $this->actingAs($cashier)->post(route('orders.status', [$order, Order::STATUS_COOKING]))
             ->assertSessionHasErrors('payment');
@@ -94,7 +96,7 @@ class OrderOperationsTest extends TestCase
     public function test_dashboard_shows_today_orders_and_poll_endpoint_is_available(): void
     {
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
-        $order = Order::factory()->create(['queue_date' => today(), 'queue_number' => 'MS-001']);
+        $order = Order::factory()->create(['queue_date' => today(), 'queue_number' => 'MS-001', 'user_id' => null, 'order_source' => Order::SOURCE_WEB]);
 
         $this->actingAs($cashier)->get(route('dashboard'))
             ->assertOk()
