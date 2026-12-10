@@ -36,7 +36,8 @@ class OrderOperationsController extends Controller
             abort_if($lockedOrder->payment_status === Order::PAYMENT_PAID, 422, 'Pembayaran pesanan ini sudah dikonfirmasi.');
             if ($lockedOrder->payment_method === Order::PAYMENT_CASH_KASIR && ! isset($data['counter_payment_method'])) {
                 throw ValidationException::withMessages(['counter_payment_method' => 'Pilih tunai atau QRIS untuk mencatat pembayaran di kasir.']);
-            }\n            if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
+            }
+            if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
                 abort(422, 'Bukti pembayaran QRIS harus diterima sebelum dikonfirmasi.');
             }
             $paymentMethod = $lockedOrder->payment_method;
