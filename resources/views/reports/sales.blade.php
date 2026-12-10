@@ -72,7 +72,7 @@
     <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead class="bg-[#f8f5f2] text-xs text-[#746b67]">
-                <tr><th class="px-5 py-3">Tanggal</th><th class="px-5 py-3">Antrean</th><th class="px-5 py-3">Pelanggan</th><th class="px-5 py-3">Sumber</th><th class="px-5 py-3">Pembayaran</th><th class="px-5 py-3 text-right">Total</th></tr>
+                <tr><th class="px-5 py-3">Tanggal</th><th class="px-5 py-3">Antrean</th><th class="px-5 py-3">Pelanggan</th><th class="px-5 py-3">Nama Kasir</th><th class="px-5 py-3">Sumber</th><th class="px-5 py-3">Pembayaran</th><th class="px-5 py-3 text-right">Total</th></tr>
             </thead>
             <tbody class="divide-y divide-[#eee8e3]">
                 @forelse ($orders as $order)
@@ -80,12 +80,13 @@
                         <td class="whitespace-nowrap px-5 py-3">{{ $order->queue_date->format('d/m/Y') }}</td>
                         <td class="px-5 py-3 font-semibold">{{ $order->queue_number }}</td>
                         <td class="px-5 py-3">{{ $order->customer_name }}</td>
+                        <td class="px-5 py-3">{{ $order->user?->name ?? "Belum ditetapkan" }}</td>
                         <td class="px-5 py-3">{{ $order->order_source === 'web' ? 'Website' : 'Kasir' }}</td>
                         <td class="px-5 py-3">{{ in_array($order->payment_method, ['cash_kasir']) ? 'Cash' : 'QRIS' }}</td>
                         <td class="whitespace-nowrap px-5 py-3 text-right font-semibold">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-5 py-8 text-center text-[#746b67]">Tidak ada transaksi pada rentang tanggal ini.</td></tr>
+                    <tr><td colspan="7" class="px-5 py-8 text-center text-[#746b67]">Tidak ada transaksi pada rentang tanggal ini.</td></tr>
                 @endforelse
             </tbody>
         </table>
