@@ -50,6 +50,27 @@ class CustomerOrderingTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_customer_can_find_tracking_page_using_queue_number_and_whatsapp(): void
+    {
+        $order = Order::factory()->create(['queue_number' => 'MS-024', 'customer_wa' => '081234567890']);
+
+        $this->get(route('orders.lookup'))->assertOk()->assertSee('Lacak Pesanan');
+        $this->post(route('orders.lookup.submit'), [
+            'queue_number' => 'ms-024',
+            'customer_wa' => '081234567890',
+        ])->assertRedirect(route('orders.track', $order->order_token));
+    }
+
+    public function test_tracking_lookup_rejects_wrong_whatsapp_number(): void
+    {
+        Order::factory()->create(['queue_number' => 'MS-025', 'customer_wa' => '081234567890']);
+
+        $this->from(route('orders.lookup'))->post(route('orders.lookup.submit'), [
+            'queue_number' => 'MS-025',
+            'customer_wa' => '089999999999',
+        ])->assertRedirect(route('orders.lookup'))->assertSessionHasErrors('lookup');
+    }
+
     public function test_customer_cannot_add_unavailable_menu_item(): void
     {
         $variant = Variant::factory()->create(['is_available' => false]);
