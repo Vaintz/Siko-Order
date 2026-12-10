@@ -11,7 +11,7 @@
 <main class="flex min-h-screen items-center justify-center px-5 py-12">
 <section class="w-full max-w-md rounded-3xl border border-[#e7dfd8] bg-white p-8 shadow-sm sm:p-10">
 <div class="mb-8 text-center">
-<img src="{{ asset('images/mie-siko-logo.webp') }}" alt="MIESIKO - Pesan online, Take Away" class="mx-auto h-auto w-64 max-w-full object-contain">
+<img src="{{ asset('images/mie-siko-logo.webp') }}" alt="MIESIKO - Pesan online, Take Away" class="mx-auto h-auto w-56 max-w-full object-contain">
 <h1 class="mt-6 text-3xl font-semibold tracking-tight">Selamat datang</h1>
 <p class="mt-2 text-sm leading-6 text-[#746b67]">Masuk ke panel operasional MIESIKO.</p>
 </div>
