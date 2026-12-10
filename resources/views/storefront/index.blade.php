@@ -1,34 +1,16 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/webp" href="{{ asset('images/logo.webp') }}">
-    <title>Menu - MIESIKO</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Menu - Mie Siko')
 
-<body class="min-h-screen bg-[#faf7f3] text-[#1e1918] antialiased selection:bg-[#762b36]/15 selection:text-[#762b36]">
-    @php $cartCount = collect(session('cart', []))->sum('qty'); @endphp
-    <header class="sticky top-0 z-30 border-b border-[#ebe3db] bg-white/95 backdrop-blur-md">
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-            <a href="{{ route('storefront.index') }}" class="flex shrink-0 items-center">
-                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="MIESIKO - Pesan online, Take Away"
-                    class="h-auto w-32 object-contain sm:w-40">
-            </a>
-            <a href="{{ route('orders.lookup') }}" class="rounded-xl border border-[#762b36]/25 px-3 py-2.5 text-sm font-semibold text-[#762b36] transition hover:bg-[#fdf4f3]">Lacak Pesanan</a>
-            <a href="{{ route('cart.index') }}"
-                class="inline-flex items-center gap-2 rounded-xl bg-[#762b36] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5e202a]">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                <span>Keranjang</span>
-                @if ($cartCount > 0)
-                    <span class="rounded-full bg-white/20 px-2 py-0.5 text-xs font-bold tabular-nums">{{ $cartCount }}</span>
-                @endif
-            </a>
-        </div>
-    </header>
-    <main class="mx-auto max-w-6xl px-5 py-8">
+@section('content')
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ebe3db] bg-white/80 px-4 py-3 text-sm shadow-xs">
+    <div class="flex items-center gap-2 text-[#6d645f]">
+        <span class="font-medium text-[#762b36]">Beranda</span>
+        <span aria-hidden="true">/</span>
+        <span class="font-semibold text-[#1e1918]">Menu</span>
+    </div>
+    <p class="text-xs font-medium text-[#6d645f]">Halaman 1 · Pilih menu favoritmu</p>
+</div>
         <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#762b36] via-[#64222c] to-[#46151d] px-6 py-9 text-white shadow-lg shadow-[#762b36]/15 sm:px-10 sm:py-11">
             <div class="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-amber-400/15 blur-2xl"></div>
             <div class="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
@@ -126,9 +108,4 @@
             </div>
         </section>
     </main>
-    <footer class="mt-14 border-t border-[#ebe3db] bg-white/80 py-6 text-center text-xs text-[#7d736d]">
-        <span class="font-semibold text-[#762b36]">MIESIKO</span> · Pemesanan Take Away
-    </footer>
-</body>
-
-</html>
+@endsection
