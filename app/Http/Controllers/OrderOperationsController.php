@@ -14,45 +14,45 @@ use Throwable;
 
 class OrderOperationsController extends Controller
 {
+    private function ensureOrderAccess(Order $order): void
+    {
+        $user = auth()->user();
+        abort_unless($user->isAdmin() || $order->user_id === $user->id || ($order->order_source === Order::SOURCE_WEB && $order->user_id === null), 403);
+    }
+
     public function confirmPayment(Order $order): RedirectResponse
     {
+        $this->ensureOrderAccess($order);
         $confirmedOrder = DB::transaction(function () use ($order): Order {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
-
             abort_unless($lockedOrder->order_status === Order::STATUS_PENDING, 422, 'Pembayaran hanya dapat dikonfirmasi untuk pesanan yang masih menunggu.');
             abort_if($lockedOrder->payment_status === Order::PAYMENT_PAID, 422, 'Pembayaran pesanan ini sudah dikonfirmasi.');
-
             if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
                 abort(422, 'Bukti pembayaran QRIS harus diterima sebelum dikonfirmasi.');
             }
-
-            $lockedOrder->update(['payment_status' => Order::PAYMENT_PAID]);
-
-            return $lockedOrder;
+            $lockedOrder->update([
+                'payment_status' => Order::PAYMENT_PAID,
+                'user_id' => $lockedOrder->user_id ?? auth()->id(),
+            ]);
+            return $lockedOrder->fresh(['items.variant', 'items.level', 'user']);
         });
 
         if (! $confirmedOrder->customer_email) {
-            return back()->with('success', 'Pembayaran '.$confirmedOrder->queue_number.' dikonfirmasi. Email pelanggan tidak tersedia, sehingga struk tidak dikirim.');
+            return back()->with('success', 'Pembayaran '.$confirmedOrder->queue_number.' dikonfirmasi. Email pelanggan tidak tersedia.');
         }
-
         try {
             Mail::to($confirmedOrder->customer_email)->send(new OrderReceiptMail($confirmedOrder));
             $confirmedOrder->update(['receipt_sent_at' => now()]);
-
-            return back()->with('success', 'Pembayaran '.$confirmedOrder->queue_number.' dikonfirmasi dan struk berhasil dikirim ke email pelanggan.');
+            return back()->with('success', 'Pembayaran '.$confirmedOrder->queue_number.' dikonfirmasi dan struk berhasil dikirim.');
         } catch (Throwable $exception) {
-            Log::error('Gagal mengirim struk pesanan.', [
-                'order_id' => $confirmedOrder->id,
-                'queue_number' => $confirmedOrder->queue_number,
-                'exception' => $exception->getMessage(),
-            ]);
-
-            return back()->with('error', 'Pembayaran dikonfirmasi, tetapi email struk gagal dikirim. Periksa konfigurasi email server.');
+            Log::error('Gagal mengirim struk pesanan.', ['order_id' => $confirmedOrder->id, 'exception' => $exception->getMessage()]);
+            return back()->with('error', 'Pembayaran dikonfirmasi, tetapi email struk gagal dikirim.');
         }
     }
 
     public function updateStatus(Order $order, string $status): RedirectResponse
     {
+        $this->ensureOrderAccess($order);
         $updatedOrder = DB::transaction(function () use ($order, $status): Order {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $allowedTransitions = [
@@ -60,34 +60,22 @@ class OrderOperationsController extends Controller
                 Order::STATUS_COOKING => Order::STATUS_READY,
                 Order::STATUS_READY => Order::STATUS_COMPLETED,
             ];
-
             abort_unless(isset($allowedTransitions[$lockedOrder->order_status]) && $allowedTransitions[$lockedOrder->order_status] === $status, 422, 'Perubahan status pesanan tidak valid.');
-
             if ($status === Order::STATUS_COOKING && $lockedOrder->payment_status !== Order::PAYMENT_PAID) {
-                throw ValidationException::withMessages([
-                    'payment' => 'Pembayaran harus dikonfirmasi sebelum pesanan mulai dimasak.',
-                ]);
+                throw ValidationException::withMessages(['payment' => 'Pembayaran harus dikonfirmasi sebelum pesanan mulai dimasak.']);
             }
-
-            $lockedOrder->update(['order_status' => $status]);
-
-            return $lockedOrder;
+            $lockedOrder->update(['order_status' => $status, 'user_id' => $lockedOrder->user_id ?? auth()->id()]);
+            return $lockedOrder->fresh(['items.variant', 'items.level', 'user']);
         });
 
         if ($status === Order::STATUS_READY && $updatedOrder->customer_email) {
             try {
                 Mail::to($updatedOrder->customer_email)->send(new OrderReadyMail($updatedOrder));
             } catch (Throwable $exception) {
-                Log::error('Gagal mengirim notifikasi pesanan siap diambil.', [
-                    'order_id' => $updatedOrder->id,
-                    'queue_number' => $updatedOrder->queue_number,
-                    'exception' => $exception->getMessage(),
-                ]);
-
-                return back()->with('error', 'Status pesanan diperbarui, tetapi email notifikasi gagal dikirim. Periksa konfigurasi email server.');
+                Log::error('Gagal mengirim notifikasi pesanan siap diambil.', ['order_id' => $updatedOrder->id, 'exception' => $exception->getMessage()]);
+                return back()->with('error', 'Status pesanan diperbarui, tetapi email notifikasi gagal dikirim.');
             }
         }
-
-        return back()->with('success', 'Status pesanan '.$updatedOrder->queue_number.' diperbarui'.($status === Order::STATUS_READY && $updatedOrder->customer_email ? ' dan notifikasi email dikirim.' : '.'));
+        return back()->with('success', 'Status pesanan '.$updatedOrder->queue_number.' diperbarui.');
     }
 }
