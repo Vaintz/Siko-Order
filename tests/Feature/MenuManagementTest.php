@@ -26,11 +26,11 @@ class MenuManagementTest extends TestCase
         $this->assertDatabaseHas('variants', ['name' => 'Mie Goreng', 'base_price' => 10000]);
     }
 
-    public function test_cashier_can_view_menu_but_cannot_manage_it(): void
+    public function test_cashier_cannot_access_menu_management_routes(): void
     {
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
 
-        $this->actingAs($cashier)->get(route('menu.index'))->assertOk();
+        $this->actingAs($cashier)->get(route('menu.index'))->assertForbidden();
         $this->actingAs($cashier)->get(route('variants.create'))->assertForbidden();
         $this->actingAs($cashier)->post(route('levels.store'), [
             'name' => 'Level ilegal',
