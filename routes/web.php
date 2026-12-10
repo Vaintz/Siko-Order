@@ -35,7 +35,8 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/dashboard/poll', [DashboardController::class, 'poll'])->name('dashboard.poll');\n    Route::get('/pesanan', [OrderHistoryController::class, 'index'])->name('orders.index');
+    Route::get('/dashboard/poll', [DashboardController::class, 'poll'])->name('dashboard.poll');
+    Route::get('/pesanan', [OrderHistoryController::class, 'index'])->name('orders.index');
     Route::get('/pos', [PosOrderController::class, 'create'])->name('pos.create');
     Route::post('/pos', [PosOrderController::class, 'store'])->middleware('throttle:20,1')->name('pos.store');
     Route::get('/pesanan/{order}/bukti-pembayaran', [PaymentProofController::class, 'show'])->name('orders.payment-proof.show');
