@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LevelController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderOperationsController;
+use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PosOrderController;
