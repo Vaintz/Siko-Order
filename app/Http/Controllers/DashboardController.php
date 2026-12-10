@@ -11,18 +11,18 @@ class DashboardController extends Controller
 {
     private function visibleOrders(Request $request)
     {
-        return Order::query()
-            ->whereDate('queue_date', today())
-            ->where(function ($query) use ($request): void {
-                if ($request->user()->isAdmin()) {
-                    return;
-                }
+        $query = Order::query()->whereDate('queue_date', today());
 
-                $query->where('user_id', $request->user()->id)
+        if (! $request->user()->isAdmin()) {
+            $query->where(function ($orders) use ($request): void {
+                $orders->where('user_id', $request->user()->id)
                     ->orWhere(function ($webOrders): void {
                         $webOrders->where('order_source', Order::SOURCE_WEB)->whereNull('user_id');
                     });
             });
+        }
+
+        return $query;
     }
 
     public function __invoke(Request $request): View
