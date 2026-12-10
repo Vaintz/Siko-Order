@@ -3,7 +3,7 @@
         <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-[#762b36]">{{ $order->queue_number }}</p>
             <h3 class="mt-1 text-lg font-semibold">{{ $order->customer_name }}</h3>
-            <p class="mt-1 text-xs text-[#746b67]">{{ $order->created_at->format('H:i') }} · {{ $order->order_source === 'web' ? 'Pesanan Website' : 'Pesanan Kasir' }}</p>
+            <p class="mt-1 text-xs text-[#746b67]">{{ $order->created_at->format('H:i') }} · {{ $order->order_source === 'web' ? 'Pesanan Website' : 'Pesanan Kasir' }} · {{ $order->user?->name ?? 'Belum ditangani' }}</p>
         </div>
         <div class="text-right">
             <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold
@@ -45,6 +45,10 @@
             @endif
         </div>
         <div class="flex flex-wrap justify-end gap-2">
+            @if ($order->payment_status === 'paid')
+                <a href="{{ route('orders.print-kitchen', $order) }}" target="_blank" class="rounded-lg border border-[#762b36] px-3 py-2 text-xs font-semibold text-[#762b36]">Cetak Dapur</a>
+                <a href="{{ route('orders.print-bill', $order) }}" target="_blank" class="rounded-lg border border-[#ddd4ce] px-3 py-2 text-xs font-semibold">Cetak Bill</a>
+            @endif
             @if ($order->order_status === 'pending' && $order->payment_status !== 'paid' && ($order->payment_method !== 'qris_app' || $order->payment_status === 'waiting_verification'))
                 <form method="POST" action="{{ route('orders.confirm-payment', $order) }}">
                     @csrf
