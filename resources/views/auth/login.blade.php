@@ -10,8 +10,8 @@
 </head>
 <body class="min-h-screen bg-[#f6f3ef] text-[#211d1d] antialiased">
     <main class="flex min-h-screen items-center justify-center px-5 py-10">
-        <section class="w-full max-w-sm overflow-hidden rounded-3xl border border-[#e7dfd8] bg-white shadow-[0_18px_55px_rgba(68,35,35,0.08)]">
-            <div class="h-2 bg-[#762b36]"></div>
+        <section style="width:100%;max-width:380px;margin-left:auto;margin-right:auto;" class="overflow-hidden rounded-3xl border border-[#e7dfd8] bg-white shadow-[0_18px_55px_rgba(68,35,35,0.08)]">
+            <div style="height:5px;background:#762b36;"></div>
             <div class="p-6 sm:p-8">
                 <div class="mb-6 text-center">
                     <img
