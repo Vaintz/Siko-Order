@@ -11,8 +11,12 @@
 <body class="min-h-screen bg-[#f6f3ef] text-[#211d1d] antialiased">
     <header class="border-b border-[#e7dfd8] bg-white">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
-            <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}" class="flex items-center">
-                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="h-16 w-16 object-contain">
+            <a href="{{ auth()->check() ? route('dashboard') : route('storefront.index') }}" class="flex items-center gap-3">
+                <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="h-14 w-14 rounded-full object-cover">
+                <span>
+                    <span class="block text-sm font-bold uppercase tracking-wide text-[#762b36]">Mie Siko</span>
+                    <span class="mt-1 block text-xs text-[#746b67]">{{ auth()->check() ? 'Panel operasional' : 'Pemesanan Take Away' }}</span>
+                </span>
             </a>
             <nav class="flex items-center gap-4 text-sm">
                 @auth
