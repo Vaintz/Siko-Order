@@ -11,6 +11,6 @@ class ExampleTest extends TestCase
 
     public function test_the_application_displays_the_public_storefront(): void
     {
-        $this->get('/')->assertOk()->assertSee('Nikmati Mie Siko');
+        $this->get('/')->assertOk()->assertSee('Nikmati MIESIKO');
     }
 }
