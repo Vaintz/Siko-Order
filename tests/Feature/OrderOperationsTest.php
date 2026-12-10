@@ -36,7 +36,7 @@ class OrderOperationsTest extends TestCase
             'level_id' => $level->id,
         ]);
 
-        $this->actingAs($cashier)->post(route('orders.confirm-payment', $order))
+        $this->actingAs($cashier)->post(route('orders.confirm-payment', $order), ['counter_payment_method' => Order::PAYMENT_CASH_KASIR])
             ->assertRedirect()
             ->assertSessionHasNoErrors()
             ->assertSessionHas('print_kitchen_url', route('orders.print-kitchen', $order))
@@ -54,6 +54,29 @@ class OrderOperationsTest extends TestCase
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
     }
 
+    public function test_cashier_can_record_qris_for_an_order_paid_at_the_counter(): void
+    {
+        Mail::fake();
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $order = Order::factory()->create([
+            'payment_method' => Order::PAYMENT_CASH_KASIR,
+            'payment_status' => Order::PAYMENT_UNPAID,
+            'user_id' => null,
+            'order_source' => Order::SOURCE_WEB,
+        ]);
+
+        $this->actingAs($cashier)
+            ->post(route('orders.confirm-payment', $order), ['counter_payment_method' => Order::PAYMENT_QRIS_KASIR])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'payment_method' => Order::PAYMENT_QRIS_KASIR,
+            'payment_status' => Order::PAYMENT_PAID,
+        ]);
+    }
+
     public function test_payment_confirmation_cannot_be_processed_twice(): void
     {
         Mail::fake();
@@ -66,7 +89,7 @@ class OrderOperationsTest extends TestCase
         ]);
 
         $this->actingAs($cashier)
-            ->post(route('orders.confirm-payment', $order))
+            ->post(route('orders.confirm-payment', $order), ['counter_payment_method' => Order::PAYMENT_CASH_KASIR])
             ->assertRedirect();
 
         $this->post(route('orders.confirm-payment', $order))
