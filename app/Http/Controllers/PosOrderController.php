@@ -116,6 +116,30 @@ class PosOrderController extends Controller
             }
         }
 
-        return redirect()->route('dashboard')->with('success', $message);
+        return redirect()->route('orders.print-combined', $order)->with('success', $message);
     }
+
+    private function printableOrder(Order $order): Order
+    {
+        $user = auth()->user();
+        abort_unless($user->isAdmin() || $order->user_id === $user->id || ($order->order_source === Order::SOURCE_WEB && $order->user_id === null), 403);
+
+        return $order->loadMissing(['items.variant', 'items.level', 'user']);
+    }
+
+    public function printBill(Order $order): View
+    {
+        return view('print.bill', ['order' => $this->printableOrder($order)]);
+    }
+
+    public function printKitchen(Order $order): View
+    {
+        return view('print.kitchen', ['order' => $this->printableOrder($order)]);
+    }
+
+    public function printCombined(Order $order): View
+    {
+        return view('print.combined', ['order' => $this->printableOrder($order)]);
+    }
+
 }
