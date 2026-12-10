@@ -45,7 +45,7 @@
 
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <p class="text-[11px] font-medium uppercase tracking-wider text-[#6d645f]">Total · {{ ['qris_app' => 'QRIS Website', 'qris_kasir' => 'QRIS Kasir', 'cash_kasir' => 'Tunai'][$order->payment_method] ?? $order->payment_method }}</p>
+            <p class="text-[11px] font-medium uppercase tracking-wider text-[#6d645f]">Total · {{ $order->payment_method === 'qris_app' ? 'QRIS Online' : ($order->payment_status === 'paid' ? (['qris_kasir' => 'QRIS Kasir', 'cash_kasir' => 'Tunai'][$order->payment_method] ?? 'Bayar di Kasir') : 'Bayar di Kasir') }}</p>
             <p class="mt-0.5 text-xl font-bold text-[#762b36] tabular-nums">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p>
             @if ($order->payment_proof)
                 <a href="{{ route('orders.payment-proof.show', $order) }}" target="_blank" class="mt-1.5 inline-flex text-xs font-semibold text-[#762b36] underline">Lihat bukti pembayaran</a>
@@ -57,8 +57,15 @@
                 <a href="{{ route('orders.print-bill', $order) }}" target="_blank" class="rounded-xl border border-[#e2d9d0] bg-white px-3 py-2 text-xs font-semibold text-[#4a433f] transition hover:bg-[#faf7f3]">Cetak Bill</a>
             @endif
             @if ($order->order_status === 'pending' && $order->payment_status !== 'paid' && ($order->payment_method !== 'qris_app' || $order->payment_status === 'waiting_verification'))
-                <form method="POST" action="{{ route('orders.confirm-payment', $order) }}">
+                <form method="POST" action="{{ route('orders.confirm-payment', $order) }}" class="flex flex-wrap items-center gap-2">
                     @csrf
+                    @if ($order->payment_method === 'cash_kasir')
+                        <label class="sr-only" for="counter-payment-{{ $order->id }}">Metode pembayaran kasir</label>
+                        <select id="counter-payment-{{ $order->id }}" name="counter_payment_method" required class="rounded-lg border border-[#e2d9d0] bg-white px-2.5 py-2 text-xs font-medium text-[#4a433f] focus:border-[#762b36] focus:outline-none">
+                            <option value="cash_kasir">Tunai</option>
+                            <option value="qris_kasir">QRIS</option>
+                        </select>
+                    @endif
                     <button class="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-800">Konfirmasi bayar</button>
                 </form>
             @endif
