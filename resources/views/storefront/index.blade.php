@@ -10,8 +10,9 @@
 <body class="min-h-screen bg-[#f7f4f0] text-[#211d1d] antialiased">
 <header class="border-b border-[#e7dfd8] bg-white">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-        <a href="{{ route('storefront.index') }}" class="flex items-center">
-            <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="h-16 w-16 object-contain">
+        <a href="{{ route('storefront.index') }}" class="flex items-center gap-3">
+            <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Logo Mie Siko" class="h-14 w-14 rounded-full object-cover">
+            <span><span class="block text-lg font-bold tracking-tight text-[#762b36]">MIE SIKO</span><span class="block text-xs text-[#746b67]">Pesan online · Take Away</span></span>
         </a>
         <a href="{{ route('cart.index') }}" class="rounded-xl bg-[#762b36] px-4 py-2 text-sm font-semibold text-white">Keranjang</a>
     </div>
