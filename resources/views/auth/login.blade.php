@@ -10,14 +10,14 @@
 </head>
 <body class="min-h-screen bg-[#f6f3ef] text-[#211d1d] antialiased">
     <main class="flex min-h-screen items-center justify-center px-5 py-10">
-        <section class="w-full max-w-[420px] overflow-hidden rounded-3xl border border-[#e7dfd8] bg-white shadow-[0_18px_55px_rgba(68,35,35,0.08)]">
+        <section class="w-full max-w-md overflow-hidden rounded-3xl border border-[#e7dfd8] bg-white shadow-[0_18px_55px_rgba(68,35,35,0.08)]">
             <div class="h-2 bg-[#762b36]"></div>
-            <div class="px-7 pb-8 pt-9 sm:px-10 sm:pb-10">
+            <div class="p-8 sm:p-10">
                 <div class="mb-8 text-center">
                     <img
-                        src="{{ asset('images/mie-siko-logo.webp') }}"
+                        src="{{ asset('images/logo.webp') }}"
                         alt="MIESIKO - Pesan online, Take Away"
-                        class="mx-auto h-auto w-48 max-w-full object-contain"
+                        class="mx-auto h-auto w-28 max-w-full object-contain"
                     >
                     <div class="mx-auto mt-6 h-px w-12 bg-[#e7dfd8]"></div>
                     <h1 class="mt-5 text-2xl font-semibold tracking-tight">Selamat datang</h1>
