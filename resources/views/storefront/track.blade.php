@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $steps = ['pending' => 1, 'confirmed' => 2, 'cooking' => 3, 'ready' => 4, 'completed' => 5];
+    $steps = ['pending' => 1, 'confirmed' => 2, 'cooking' => 2, 'ready' => 3, 'completed' => 4];
     $currentStep = $steps[$order->order_status] ?? 0;
 @endphp
 <div class="mx-auto max-w-3xl">
@@ -24,8 +24,8 @@
 
         <div class="p-6 sm:p-8">
             @if ($currentStep > 0)
-                <div class="mb-7 grid grid-cols-5 gap-2 text-center text-xs">
-                    @foreach ([1 => 'Menunggu', 2 => 'Dikonfirmasi', 3 => 'Dimasak', 4 => 'Siap Diambil', 5 => 'Selesai'] as $num => $label)
+                <div class="mb-7 grid grid-cols-4 gap-2 text-center text-xs">
+                    @foreach ([1 => 'Menunggu', 2 => 'Dimasak', 3 => 'Siap Diambil', 4 => 'Selesai'] as $num => $label)
                         <div class="rounded-xl px-2 py-2.5 {{ $currentStep >= $num ? 'bg-[#762b36] font-semibold text-white shadow-xs' : 'bg-[#f6f1eb] text-[#7d736d]' }}">
                             {{ $label }}
                         </div>
@@ -38,7 +38,7 @@
                 <div>
                     <p class="text-xs font-medium text-[#6d645f]">Status pesanan</p>
                     <p class="mt-1 font-semibold {{ $order->order_status === 'ready' ? 'text-emerald-700' : 'text-[#1e1918]' }}">
-                        {{ ['pending' => 'Menunggu konfirmasi kasir', 'confirmed' => 'Pesanan dikonfirmasi', 'cooking' => 'Sedang dimasak', 'ready' => 'Siap diambil', 'completed' => 'Pesanan selesai', 'cancelled' => 'Pesanan dibatalkan'][$order->order_status] ?? $order->order_status }}
+                        {{ ['pending' => 'Menunggu', 'confirmed' => 'Sedang dimasak', 'cooking' => 'Sedang dimasak', 'ready' => 'Siap diambil', 'completed' => 'Pesanan selesai', 'cancelled' => 'Pesanan dibatalkan'][$order->order_status] ?? $order->order_status }}
                     </p>
                 </div>
                 <div><p class="text-xs font-medium text-[#6d645f]">Status pembayaran</p><p class="mt-1 font-semibold">{{ ['unpaid' => 'Belum dibayar', 'waiting_verification' => 'Menunggu verifikasi', 'paid' => 'Lunas'][$order->payment_status] ?? $order->payment_status }}</p></div>
@@ -48,10 +48,10 @@
             @if ($order->payment_method === 'cash_kasir')
                 <div class="mt-6 rounded-2xl border border-[#e7d8b8] bg-[#fff9eb] p-4 text-sm text-[#72531d]">
                     @if ($order->order_status === 'pending')
-                        <p class="font-bold">Pesanan menunggu konfirmasi kasir</p>
-                        <p class="mt-1">Pesanan Anda sudah diterima. Kami akan mulai memasak setelah kasir mengonfirmasi pesanan. Pembayaran dilakukan saat mengambil pesanan.</p>
+                        <p class="font-bold">Pesanan menunggu</p>
+                        <p class="mt-1">Pesanan Anda sudah diterima. Kami akan mulai memasak setelah diproses oleh kasir. Pembayaran dilakukan saat mengambil pesanan.</p>
                     @elseif ($order->order_status === 'confirmed')
-                        <p class="font-bold">Pesanan sudah dikonfirmasi</p>
+                        <p class="font-bold">Pesanan sedang dimasak</p>
                         <p class="mt-1">Pesanan akan mulai dimasak. Pembayaran dilakukan di kasir saat mengambil pesanan.</p>
                     @elseif ($order->order_status === 'ready')
                         <p class="font-bold">Pesanan siap, menunggu pembayaran</p>
