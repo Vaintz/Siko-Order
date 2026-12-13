@@ -85,7 +85,8 @@ class OrderOperationsController extends Controller
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $this->ensureOrderAccess($lockedOrder);
             $allowedTransitions = [
-                Order::STATUS_PENDING => Order::STATUS_COOKING,
+                Order::STATUS_PENDING => Order::STATUS_CONFIRMED,
+                Order::STATUS_CONFIRMED => Order::STATUS_COOKING,
                 Order::STATUS_COOKING => Order::STATUS_READY,
                 Order::STATUS_READY => Order::STATUS_COMPLETED,
             ];
@@ -93,7 +94,7 @@ class OrderOperationsController extends Controller
             if ($status === Order::STATUS_COOKING
                 && $lockedOrder->payment_status !== Order::PAYMENT_PAID
                 && $lockedOrder->payment_method !== Order::PAYMENT_CASH_KASIR) {
-                throw ValidationException::withMessages(['payment' => 'Pembayaran harus dikonfirmasi sebelum pesanan mulai dimasak.']);
+                throw ValidationException::withMessages(['payment' => 'Pembayaran QRIS Online harus dikonfirmasi sebelum pesanan mulai dimasak.']);
             }
             if ($status === Order::STATUS_COMPLETED && $lockedOrder->payment_status !== Order::PAYMENT_PAID) {
                 throw ValidationException::withMessages(['payment' => 'Pembayaran harus dicatat di kasir sebelum pesanan diselesaikan.']);
