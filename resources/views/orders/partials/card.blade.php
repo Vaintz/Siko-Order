@@ -52,11 +52,15 @@
             @endif
         </div>
         <div class="flex flex-wrap justify-end gap-2">
-            @if ($order->payment_status === 'paid')
+            @if (in_array($order->order_status, ['cooking', 'ready', 'completed'], true))
                 <a href="{{ route('orders.print-kitchen', $order) }}" target="_blank" class="rounded-xl border border-[#762b36]/40 bg-[#fdf4f3] px-3 py-2 text-xs font-semibold text-[#762b36] transition hover:bg-[#762b36] hover:text-white">Cetak Dapur</a>
+            @endif
+            @if ($order->payment_status === 'paid')
                 <a href="{{ route('orders.print-bill', $order) }}" target="_blank" class="rounded-xl border border-[#e2d9d0] bg-white px-3 py-2 text-xs font-semibold text-[#4a433f] transition hover:bg-[#faf7f3]">Cetak Bill</a>
             @endif
-            @if ($order->order_status === 'pending' && $order->payment_status !== 'paid' && ($order->payment_method !== 'qris_app' || $order->payment_status === 'waiting_verification'))
+            @if ($order->payment_status !== 'paid'
+                && in_array($order->order_status, ['pending', 'cooking', 'ready'], true)
+                && ($order->payment_method === 'cash_kasir' || $order->payment_status === 'waiting_verification'))
                 <form method="POST" action="{{ route('orders.confirm-payment', $order) }}" class="flex flex-wrap items-center gap-2">
                     @csrf
                     @if ($order->payment_method === 'cash_kasir')
@@ -80,10 +84,14 @@
                     <button class="rounded-xl bg-[#762b36] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5e202a]">Siap diambil</button>
                 </form>
             @elseif ($order->order_status === 'ready')
-                <form method="POST" action="{{ route('orders.status', [$order, 'completed']) }}">
-                    @csrf
-                    <button class="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-800">Selesaikan</button>
-                </form>
+                @if ($order->payment_status === 'paid')
+                    <form method="POST" action="{{ route('orders.status', [$order, 'completed']) }}">
+                        @csrf
+                        <button class="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-800">Selesaikan</button>
+                    </form>
+                @else
+                    <span class="rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800">Menunggu pembayaran</span>
+                @endif
             @endif
         </div>
     </div>
