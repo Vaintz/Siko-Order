@@ -41,16 +41,16 @@
             <div class="mt-5 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @forelse ($variants as $variant)
                     <article class="flex flex-col overflow-hidden rounded-3xl border border-[#ebe3db] bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                        <div class="relative flex h-32 items-center justify-between overflow-hidden bg-gradient-to-br from-[#f4e7e3] via-[#f7ede9] to-[#efe2dc] px-6">
-                            <div>
-                                <span class="inline-flex rounded-full bg-white/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#762b36]">Varian Mie</span>
-                                <p class="mt-2 text-2xl font-bold text-[#762b36] tabular-nums">
-                                    Rp{{ number_format($variant->base_price, 0, ',', '.') }}
-                                </p>
-                            </div>
-                            <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/80 text-[#762b36] shadow-xs">
-                                <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M4 13h16a8 8 0 01-8 8 8 8 0 01-8-8zm2-4h12M8 5l1 4m3-5v5m4-4l-1 4"/></svg>
-                            </div>
+                        <div class="relative h-52 overflow-hidden bg-gradient-to-br from-[#f4e7e3] via-[#f7ede9] to-[#efe2dc]">
+                            @if ($variant->image_path)
+                                <img src="{{ asset('storage/'.$variant->image_path) }}" alt="{{ $variant->name }}" class="h-full w-full object-cover">
+                            @else
+                                <div class="flex h-full items-center justify-center">
+                                    <svg class="h-14 w-14 text-[#762b36]/50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4"><path stroke-linecap="round" stroke-linejoin="round" d="M4 13h16a8 8 0 01-8 8 8 8 0 01-8-8zm2-4h12M8 5l1 4m3-5v5m4-4l-1 4"/></svg>
+                                </div>
+                            @endif
+                            <div class="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#762b36]">Varian Mie</div>
+                            <div class="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-sm font-bold text-[#762b36] shadow-sm">Rp{{ number_format($variant->base_price, 0, ',', '.') }}</div>
                         </div>
                         <div class="flex flex-1 flex-col p-6">
                             <h3 class="text-lg font-bold text-[#1e1918]">{{ $variant->name }}</h3>
