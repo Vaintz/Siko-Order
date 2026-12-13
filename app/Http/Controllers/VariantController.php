@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class VariantController extends Controller
 {
@@ -32,7 +33,9 @@ class VariantController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeAdmin();
-        Variant::create($this->validated($request));
+        $data = $this->validated($request);
+        if ($request->hasFile('image')) $data['image_path'] = $request->file('image')->store('menu', 'public');
+        Variant::create($data);
 
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil ditambahkan.');
     }
@@ -47,7 +50,12 @@ class VariantController extends Controller
     public function update(Request $request, Variant $variant): RedirectResponse
     {
         $this->authorizeAdmin();
-        $variant->update($this->validated($request, $variant));
+        $data = $this->validated($request, $variant);
+        if ($request->hasFile('image')) {
+            if ($variant->image_path) Storage::disk('public')->delete($variant->image_path);
+            $data['image_path'] = $request->file('image')->store('menu', 'public');
+        }
+        $variant->update($data);
 
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil diperbarui.');
     }
@@ -56,6 +64,7 @@ class VariantController extends Controller
     {
         $this->authorizeAdmin();
         abort_if($variant->orderItems()->exists(), 422, 'Varian sudah digunakan pada pesanan dan tidak dapat dihapus.');
+        if ($variant->image_path) Storage::disk('public')->delete($variant->image_path);
         $variant->delete();
 
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil dihapus.');
@@ -68,6 +77,7 @@ class VariantController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'base_price' => ['required', 'integer', 'min:0', 'max:100000000'],
             'is_available' => ['required', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
     }
 }
