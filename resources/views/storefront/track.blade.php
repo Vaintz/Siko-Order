@@ -47,8 +47,16 @@
 
             @if ($order->payment_method === 'cash_kasir')
                 <div class="mt-6 rounded-2xl border border-[#e7d8b8] bg-[#fff9eb] p-4 text-sm text-[#72531d]">
-                    <p class="font-bold">Pesanan langsung diproses</p>
-                    <p class="mt-1">Kami mulai menyiapkan pesanan tanpa menunggu pembayaran. Silakan bayar tunai atau QRIS di kasir saat mengambil pesanan.</p>
+                    @if ($order->order_status === 'pending')
+                        <p class="font-bold">Pesanan menunggu konfirmasi kasir</p>
+                        <p class="mt-1">Pesanan Anda sudah diterima. Kami akan mulai memasak setelah kasir mengonfirmasi pesanan. Pembayaran dilakukan saat mengambil pesanan.</p>
+                    @elseif ($order->order_status === 'ready')
+                        <p class="font-bold">Pesanan siap, menunggu pembayaran</p>
+                        <p class="mt-1">Silakan bayar tunai atau QRIS di kasir sebelum pesanan diserahkan.</p>
+                    @elseif ($order->order_status !== 'completed')
+                        <p class="font-bold">Pesanan sedang disiapkan</p>
+                        <p class="mt-1">Pesanan sudah dikonfirmasi dan sedang dimasak. Pembayaran dilakukan di kasir saat mengambil pesanan.</p>
+                    @endif
                 </div>
             @endif
 
