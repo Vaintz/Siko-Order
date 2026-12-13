@@ -223,7 +223,7 @@ class OrderOperationsTest extends TestCase
             ->assertOk()->assertSee('MS-201')->assertDontSee('MS-202');
     }
 
-    public function test_sidebar_shows_grouped_menus_for_admin_and_simplified_menus_for_cashier(): void
+    public function test_sidebar_shows_revised_admin_menus_and_simplified_menus_for_cashier(): void
     {
         $admin = User::factory()->admin()->create();
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
@@ -231,8 +231,9 @@ class OrderOperationsTest extends TestCase
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Operasional')
-            ->assertSee('Kelola Menu')
-            ->assertSee('Laporan');
+            ->assertSee('Daftar Menu')
+            ->assertSee('Laporan Penjualan')
+            ->assertSee('Manajemen Kasir');
 
         $this->actingAs($cashier)->get(route('dashboard'))
             ->assertOk()
