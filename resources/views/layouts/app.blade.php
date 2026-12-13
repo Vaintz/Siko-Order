@@ -12,14 +12,14 @@
 @auth
     <div class="min-h-screen lg:flex">
         <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-[#1e1918]/45 backdrop-blur-[2px] lg:hidden" onclick="toggleStaffSidebar(false)"></div>
-        <aside id="staff-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-68 -translate-x-full flex-col border-r border-[#ebe3db] bg-white shadow-xl transition-transform duration-200 lg:static lg:translate-x-0 lg:shadow-none">
+        <aside id="staff-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-68 -translate-x-full flex-col border-r border-[#ebe3db] bg-white shadow-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:min-h-0 lg:shrink-0 lg:translate-x-0 lg:shadow-none">
             <div class="flex items-center justify-between border-b border-[#f0e9e2] px-5 py-4">
                 <a href="{{ route('dashboard') }}" class="flex shrink-0 items-center gap-2">
                     <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Mie Siko" class="h-auto w-32 object-contain">
                 </a>
                 <button type="button" class="rounded-lg border border-[#e2d9d0] px-2.5 py-1 text-xs font-medium text-[#6d645f] hover:bg-[#faf7f3] lg:hidden" onclick="toggleStaffSidebar(false)">Tutup</button>
             </div>
-            <nav class="flex-1 space-y-1.5 overflow-y-auto px-3.5 py-4 text-sm">
+            <nav class="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain px-3.5 py-4 text-sm">
                 @if (auth()->user()->isAdmin())
                     @php
                         $opsActive = request()->routeIs('dashboard', 'pos.*', 'orders.*');
