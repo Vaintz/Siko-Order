@@ -7,7 +7,7 @@
 </head>
 <body style="margin:0;padding:24px;background:#f6f3ef;color:#211d1d;font-family:Arial,sans-serif">
     <div style="max-width:600px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e7dfd8;border-radius:16px">
-        <div style="text-align:center;margin-bottom:18px"><img src="{{ $message->embed(public_path('images/mie-siko-logo.webp')) }}" alt="Mie Siko" width="220" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto;"></div>
+        <div style="text-align:center;margin-bottom:18px"><img src="{{ $message->embed(public_path('images/mie-siko-logo.webp')) }}" alt="Mie Siko" width="112" style="display:block;width:112px;max-width:112px;height:auto;margin:0 auto;"></div>
         <h1 style="margin:12px 0 4px;font-size:24px">Pembayaran diterima</h1>
         <p style="margin:0 0 24px;color:#746b67">Terima kasih telah memesan. Berikut struk pesanan Anda.</p>
         <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
