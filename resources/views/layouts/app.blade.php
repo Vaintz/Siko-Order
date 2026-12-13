@@ -11,8 +11,9 @@
 <body class="min-h-screen bg-[#faf7f3] text-[#1e1918] antialiased selection:bg-[#762b36]/15 selection:text-[#762b36]">
 @auth
     <div class="min-h-screen lg:flex">
+        <div class="hidden w-68 shrink-0 lg:block" aria-hidden="true"></div>
         <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-[#1e1918]/45 backdrop-blur-[2px] lg:hidden" onclick="toggleStaffSidebar(false)"></div>
-        <aside id="staff-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-68 -translate-x-full flex-col border-r border-[#ebe3db] bg-white shadow-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:min-h-0 lg:shrink-0 lg:translate-x-0 lg:shadow-none">
+        <aside id="staff-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-68 -translate-x-full flex-col border-r border-[#ebe3db] bg-white shadow-xl transition-transform duration-200 lg:fixed lg:inset-y-0 lg:left-0 lg:h-screen lg:min-h-0 lg:shrink-0 lg:translate-x-0 lg:shadow-none">
             <div class="flex items-center justify-between border-b border-[#f0e9e2] px-5 py-4">
                 <a href="{{ route('dashboard') }}" class="flex shrink-0 items-center gap-2">
                     <img src="{{ asset('images/mie-siko-logo.webp') }}" alt="Mie Siko" class="h-auto w-32 object-contain">
