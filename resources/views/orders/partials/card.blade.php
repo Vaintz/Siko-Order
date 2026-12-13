@@ -5,6 +5,13 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="rounded-xl bg-[#762b36] px-3 py-1 text-xs font-bold tracking-wider text-white">{{ $order->queue_number }}</span>
                     <span class="rounded-lg bg-[#faf7f3] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#5b524d]">{{ $order->order_source === 'web' ? 'Website' : 'Kasir' }}</span>
+                    @if ($order->payment_method === 'cash_kasir')
+                        <span class="rounded-xl border border-amber-300 bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-amber-900">Bayar di Kasir</span>
+                    @elseif ($order->payment_method === 'qris_app')
+                        <span class="rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-sky-800">QRIS Online</span>
+                    @else
+                        <span class="rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-emerald-800">QRIS Kasir</span>
+                    @endif
                 </div>
                 <h3 class="mt-2.5 text-lg font-bold text-[#1e1918]">{{ $order->customer_name }}</h3>
                 <p class="mt-0.5 text-xs text-[#6d645f]">{{ $order->created_at->format('H:i') }} · {{ $order->user?->name ?? 'Belum ditangani' }}</p>
@@ -14,11 +21,23 @@
                     {{ $order->order_status === 'completed' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : ($order->order_status === 'ready' ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-200' : ($order->order_status === 'cooking' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' : 'bg-[#fdf4f3] text-[#762b36] ring-1 ring-[#762b36]/20')) }}">
                     {{ ['pending' => 'Menunggu', 'cooking' => 'Dimasak', 'ready' => 'Siap diambil', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'][$order->order_status] ?? $order->order_status }}
                 </span>
-                <p class="mt-2 text-xs font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-red-700' }}">
-                    {{ ['paid' => 'Lunas', 'waiting_verification' => 'Menunggu verifikasi', 'unpaid' => 'Belum dibayar'][$order->payment_status] ?? $order->payment_status }}
+                <p class="mt-2 text-xs font-extrabold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : ($order->payment_method === 'cash_kasir' ? 'text-amber-800' : 'text-sky-800') }}">
+                    {{ ['paid' => 'LUNAS', 'waiting_verification' => 'Menunggu verifikasi', 'unpaid' => 'BELUM DIBAYAR'][$order->payment_status] ?? $order->payment_status }}
                 </p>
             </div>
         </div>
+
+        @if ($order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid')
+            <div class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3.5 text-amber-950">
+                <p class="text-sm font-black tracking-wide">TAGIH PEMBAYARAN SAAT PENGAMBILAN</p>
+                <p class="mt-1 text-xs font-medium">Pesanan diproses sebelum dibayar. Pastikan pembayaran diterima sebelum pesanan diserahkan.</p>
+            </div>
+        @elseif ($order->payment_method === 'qris_app')
+            <div class="mt-4 rounded-2xl border border-sky-200 bg-sky-50 p-3.5 text-sky-900">
+                <p class="text-xs font-bold">PEMBAYARAN QRIS ONLINE</p>
+                <p class="mt-1 text-xs">Status: {{ $order->payment_status === 'paid' ? 'Sudah lunas' : 'Menunggu pembayaran/verifikasi' }}</p>
+            </div>
+        @endif
 
         <div class="my-4 space-y-2.5 border-y border-[#f2ebe4] py-4">
             @foreach ($order->items as $item)
@@ -55,8 +74,8 @@
             @if (in_array($order->order_status, ['cooking', 'ready', 'completed'], true))
                 <a href="{{ route('orders.print-kitchen', $order) }}" target="_blank" class="rounded-xl border border-[#762b36]/40 bg-[#fdf4f3] px-3 py-2 text-xs font-semibold text-[#762b36] transition hover:bg-[#762b36] hover:text-white">Cetak Dapur</a>
             @endif
-            @if ($order->payment_status === 'paid')
-                <a href="{{ route('orders.print-bill', $order) }}" target="_blank" class="rounded-xl border border-[#e2d9d0] bg-white px-3 py-2 text-xs font-semibold text-[#4a433f] transition hover:bg-[#faf7f3]">Cetak Bill</a>
+            @if ($order->payment_status === 'paid' || ($order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid'))
+                <a href="{{ route('orders.print-bill', $order) }}" target="_blank" class="rounded-xl border {{ $order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid' ? 'border-amber-400 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-[#e2d9d0] bg-white text-[#4a433f] hover:bg-[#faf7f3]' }} px-3 py-2 text-xs font-extrabold transition">{{ $order->payment_status === 'paid' ? 'Cetak Bill' : 'Cetak Tagihan' }}</a>
             @endif
             @if ($order->payment_status !== 'paid'
                 && in_array($order->order_status, ['pending', 'cooking', 'ready'], true)
