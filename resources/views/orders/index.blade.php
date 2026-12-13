@@ -32,15 +32,24 @@
                         </span>
                     </td>
                     <td class="px-5 py-3.5">
-                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $order->payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">
-                            {{ $order->payment_status === 'paid' ? 'Lunas' : 'Belum lunas' }}
-                        </span>
+                        <div class="flex flex-col items-start gap-1.5">
+                            @if ($order->payment_method === 'cash_kasir')
+                                <span class="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-900">BAYAR DI KASIR</span>
+                            @elseif ($order->payment_method === 'qris_app')
+                                <span class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-extrabold text-sky-800">QRIS ONLINE</span>
+                            @else
+                                <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-800">QRIS KASIR</span>
+                            @endif
+                            <span class="text-xs font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : ($order->payment_method === 'cash_kasir' ? 'text-amber-800' : 'text-sky-800') }}">
+                                {{ $order->payment_status === 'paid' ? 'LUNAS' : ($order->payment_status === 'waiting_verification' ? 'MENUNGGU VERIFIKASI' : 'BELUM DIBAYAR') }}
+                            </span>
+                        </div>
                     </td>
                     <td class="whitespace-nowrap px-5 py-3.5 text-right font-bold text-[#1e1918] tabular-nums">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</td>
                     <td class="px-5 py-3.5 text-right">
-                        @if ($order->payment_status === 'paid')
+                        @if ($order->payment_status === 'paid' || ($order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid'))
                             <div class="inline-flex gap-2">
-                                <a class="rounded-lg border border-[#e2d9d0] bg-white px-2.5 py-1 text-xs font-semibold text-[#4a433f] transition hover:border-[#762b36] hover:text-[#762b36]" target="_blank" href="{{ route('orders.print-bill', $order) }}">Bill</a>
+                                <a class="rounded-lg border {{ $order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid' ? 'border-amber-400 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-[#e2d9d0] bg-white text-[#4a433f] hover:border-[#762b36] hover:text-[#762b36]' }} px-2.5 py-1 text-xs font-extrabold transition" target="_blank" href="{{ route('orders.print-bill', $order) }}">{{ $order->payment_status === 'paid' ? 'Bill' : 'Tagihan' }}</a>
                                 <a class="rounded-lg border border-[#762b36]/30 bg-[#fdf4f3] px-2.5 py-1 text-xs font-semibold text-[#762b36] transition hover:bg-[#762b36] hover:text-white" target="_blank" href="{{ route('orders.print-kitchen', $order) }}">Dapur</a>
                             </div>
                         @else
