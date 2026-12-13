@@ -240,7 +240,8 @@ class OrderOperationsTest extends TestCase
             ->assertSee('POS Kasir')
             ->assertSee('Daftar Pesanan')
             ->assertSee('Profil / Ganti Password')
-            ->assertDontSee('Kelola Menu')
-            ->assertDontSee('Laporan Penjualan');
+            ->assertDontSee('Daftar Menu')
+            ->assertDontSee('Laporan Penjualan')
+            ->assertDontSee('Manajemen Kasir');
     }
 }
