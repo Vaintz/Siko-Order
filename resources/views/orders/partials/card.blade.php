@@ -19,7 +19,7 @@
             <div class="text-right">
                 <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold
                     {{ $order->order_status === 'completed' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : ($order->order_status === 'ready' ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-200' : ($order->order_status === 'cooking' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' : 'bg-[#fdf4f3] text-[#762b36] ring-1 ring-[#762b36]/20')) }}">
-                    {{ ['pending' => 'Menunggu konfirmasi', 'confirmed' => 'Dikonfirmasi', 'cooking' => 'Dimasak', 'ready' => 'Siap diambil', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'][$order->order_status] ?? $order->order_status }}
+                    {{ ['pending' => 'Menunggu', 'confirmed' => 'Dimasak', 'cooking' => 'Dimasak', 'ready' => 'Siap diambil', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'][$order->order_status] ?? $order->order_status }}
                 </span>
                 <p class="mt-2 text-xs font-extrabold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : ($order->payment_method === 'cash_kasir' ? 'text-amber-800' : 'text-sky-800') }}">
                     {{ ['paid' => 'LUNAS', 'waiting_verification' => 'Menunggu verifikasi', 'unpaid' => 'BELUM DIBAYAR'][$order->payment_status] ?? $order->payment_status }}
@@ -30,11 +30,8 @@
         @if ($order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid')
             <div class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3.5 text-amber-950">
                 @if ($order->order_status === 'pending')
-                    <p class="text-sm font-black tracking-wide">MENUNGGU KONFIRMASI KASIR</p>
-                    <p class="mt-1 text-xs font-medium">Pesanan belum mulai dimasak. Kasir perlu mengonfirmasi pesanan terlebih dahulu.</p>
-                @elseif ($order->order_status === 'confirmed')
-                    <p class="text-sm font-black tracking-wide">PESANAN SUDAH DIKONFIRMASI</p>
-                    <p class="mt-1 text-xs font-medium">Lanjutkan dengan menekan Mulai Masak saat dapur siap memproses pesanan.</p>
+                    <p class="text-sm font-black tracking-wide">MENUNGGU</p>
+                    <p class="mt-1 text-xs font-medium">Pesanan menunggu kasir atau admin memulai proses memasak.</p>
                 @elseif ($order->order_status === 'ready')
                     <p class="text-sm font-black tracking-wide">TAGIH PEMBAYARAN SEBELUM DISERAHKAN</p>
                     <p class="mt-1 text-xs font-medium">Pesanan sudah siap. Terima pembayaran tunai atau QRIS di kasir sebelum menyerahkan pesanan.</p>
@@ -103,12 +100,7 @@
                     <button class="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-800">Konfirmasi bayar</button>
                 </form>
             @endif
-            @if ($order->order_status === 'pending' && ($order->payment_status === 'paid' || $order->payment_method === 'cash_kasir'))
-                <form method="POST" action="{{ route('orders.status', [$order, 'confirmed']) }}">
-                    @csrf
-                    <button class="rounded-xl bg-[#762b36] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5e202a]">Konfirmasi Pesanan</button>
-                </form>
-            @elseif ($order->order_status === 'confirmed')
+            @if (in_array($order->order_status, ['pending', 'confirmed'], true) && ($order->payment_status === 'paid' || $order->payment_method === 'cash_kasir'))
                 <form method="POST" action="{{ route('orders.status', [$order, 'cooking']) }}">
                     @csrf
                     <button class="rounded-xl bg-[#762b36] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5e202a]">Mulai Masak</button>
