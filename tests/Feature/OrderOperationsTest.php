@@ -77,6 +77,45 @@ class OrderOperationsTest extends TestCase
         ]);
     }
 
+    public function test_cash_at_counter_order_can_be_prepared_before_payment_and_paid_at_pickup(): void
+    {
+        Mail::fake();
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $order = Order::factory()->create([
+            'payment_method' => Order::PAYMENT_CASH_KASIR,
+            'payment_status' => Order::PAYMENT_UNPAID,
+            'order_status' => Order::STATUS_COOKING,
+            'user_id' => null,
+            'order_source' => Order::SOURCE_WEB,
+        ]);
+
+        $this->actingAs($cashier)
+            ->post(route('orders.status', [$order, Order::STATUS_READY]))
+            ->assertRedirect();
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'order_status' => Order::STATUS_READY,
+            'payment_status' => Order::PAYMENT_UNPAID,
+        ]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))
+            ->assertSessionHasErrors('payment');
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_READY]);
+
+        $this->post(route('orders.confirm-payment', $order), [
+            'counter_payment_method' => Order::PAYMENT_CASH_KASIR,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'order_status' => Order::STATUS_READY,
+            'payment_status' => Order::PAYMENT_PAID,
+        ]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))->assertRedirect();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
+    }
+
     public function test_payment_confirmation_cannot_be_processed_twice(): void
     {
         Mail::fake();
