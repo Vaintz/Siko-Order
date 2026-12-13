@@ -41,9 +41,10 @@
     </div>
 </div>
 
-<div class="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<div class="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
     @foreach ([
-        ['label' => 'Menunggu', 'status' => 'pending', 'accent' => 'border-l-[#762b36]', 'pill' => 'bg-[#fdf4f3] text-[#762b36]'],
+        ['label' => 'Menunggu konfirmasi', 'status' => 'pending', 'accent' => 'border-l-[#762b36]', 'pill' => 'bg-[#fdf4f3] text-[#762b36]'],
+        ['label' => 'Dikonfirmasi', 'status' => 'confirmed', 'accent' => 'border-l-violet-500', 'pill' => 'bg-violet-50 text-violet-700'],
         ['label' => 'Dimasak', 'status' => 'cooking', 'accent' => 'border-l-amber-500', 'pill' => 'bg-amber-50 text-amber-700'],
         ['label' => 'Siap diambil', 'status' => 'ready', 'accent' => 'border-l-sky-500', 'pill' => 'bg-sky-50 text-sky-700'],
         ['label' => 'Selesai', 'status' => 'completed', 'accent' => 'border-l-emerald-600', 'pill' => 'bg-emerald-50 text-emerald-700'],
