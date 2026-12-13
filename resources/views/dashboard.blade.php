@@ -53,7 +53,7 @@
                 <p class="text-sm font-medium text-[#6d645f]">{{ $summary['label'] }}</p>
                 <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $summary['pill'] }}">Hari ini</span>
             </div>
-            <p class="mt-3 text-3xl font-bold tracking-tight text-[#1e1918] tabular-nums">{{ $orders->where('order_status', $summary['status'])->count() }}</p>
+            <p class="mt-3 text-3xl font-bold tracking-tight text-[#1e1918] tabular-nums">{{ $summary['status'] === 'cooking' ? $orders->whereIn('order_status', ['confirmed', 'cooking'])->count() : $orders->where('order_status', $summary['status'])->count() }}</p>
         </div>
     @endforeach
 </div>
