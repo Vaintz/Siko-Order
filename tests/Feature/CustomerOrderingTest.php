@@ -67,6 +67,12 @@ class CustomerOrderingTest extends TestCase
         $this->assertSame('MS-001', $order->queue_number);
         $this->assertSame(1, $order->items->count());
         $this->assertSame(15000, $order->items->first()->unit_price);
+        $this->assertSame(Order::STATUS_COOKING, $order->order_status);
+        $this->assertSame(Order::PAYMENT_UNPAID, $order->payment_status);
+        $this->get(route('orders.track', $order->order_token))
+            ->assertOk()
+            ->assertSee('Pesanan langsung diproses')
+            ->assertSee('bayar tunai atau QRIS di kasir');
         $this->assertGuest();
     }
 
