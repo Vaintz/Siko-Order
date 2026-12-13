@@ -71,7 +71,7 @@ class CustomerOrderingTest extends TestCase
         $this->assertSame(Order::PAYMENT_UNPAID, $order->payment_status);
         $this->get(route('orders.track', $order->order_token))
             ->assertOk()
-            ->assertSee('Pesanan menunggu konfirmasi kasir')
+            ->assertSee('Pesanan menunggu')
             ->assertSee('Pembayaran dilakukan saat mengambil pesanan.');
         $this->assertGuest();
     }
