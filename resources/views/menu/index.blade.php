@@ -29,15 +29,15 @@
     </div>
     <div class="divide-y divide-[#f2ebe4]">
         @forelse ($section['items'] as $item)
-            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-3 transition hover:bg-[#fcfaf8] sm:grid-cols-[3.75rem_minmax(0,1fr)_auto] sm:gap-4 sm:px-5">
+            <div class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition hover:bg-[#fcfaf8] sm:gap-4 sm:px-5">
                 @if ($section['type'] === 'variants')
                     @if ($item->image_path)
                         <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}" class="h-14 w-14 rounded-2xl object-cover ring-1 ring-[#ebe3db] sm:h-15 sm:w-15">
                     @else
-                        <div class="flex h-18 w-18 items-center justify-center rounded-2xl bg-[#f8eeeb] text-[10px] font-semibold uppercase tracking-wide text-[#9b6870] sm:h-20 sm:w-20">Mie Siko</div>
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f8eeeb] text-[10px] font-semibold uppercase tracking-wide text-[#9b6870] sm:h-20 sm:w-20">Mie Siko</div>
                     @endif
                 @else
-                    <div class="flex h-18 w-18 items-center justify-center rounded-2xl bg-[#f8eeeb] text-lg font-bold text-[#9b6870] sm:h-20 sm:w-20">{{ $section['type'] === 'levels' ? '🌶' : '+' }}</div>
+                    <div class="flex h-18 w-18 items-center justify-center rounded-2xl bg-[#f8eeeb] text-base font-bold text-[#9b6870]">{{ $section['type'] === 'levels' ? '🌶' : '+' }}</div>
                 @endif
                 <div class="min-w-0">
                     <p class="truncate font-semibold text-[#1e1918]">{{ $item->name }}</p>
@@ -46,7 +46,7 @@
                     @endif
                     <p class="mt-1.5 text-[13px] font-bold text-[#762b36] tabular-nums">{{ $section['type'] === 'variants' ? 'Harga' : 'Tambahan' }} · Rp{{ number_format($item->{$section['price']}, 0, ',', '.') }}</p>
                 </div>
-                <div class="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#f2ebe4] pt-3 sm:col-span-1 sm:justify-end sm:border-0 sm:pt-0">
+                <div class="flex flex-wrap items-center justify-end gap-2">
                     <span class="rounded-full px-3 py-1.5 text-[11px] font-semibold {{ $item->is_available ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">{{ $item->is_available ? 'Tersedia' : 'Habis' }}</span>
                     @if ($canManage)
                         <div class="flex items-center gap-2">
