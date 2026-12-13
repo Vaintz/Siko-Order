@@ -12,7 +12,7 @@
             <h1 class="text-2xl font-bold tracking-tight text-[#1e1918]">{{ $title }}</h1>
             <p class="mt-1 text-sm text-[#6d645f]">Lengkapi detail item menu di bawah ini.</p>
         </div>
-        <form method="POST" action="{{ $item->exists ? route($type.'.update', $item) : route($type.'.store') }}" class="space-y-5 p-6 sm:p-8">
+        <form method="POST" enctype="multipart/form-data" action="{{ $item->exists ? route($type.'.update', $item) : route($type.'.store') }}" class="space-y-5 p-6 sm:p-8">
             @csrf
             @if ($item->exists) @method('PUT') @endif
             <div>
@@ -36,6 +36,17 @@
                     <label for="extra_price" class="mb-1.5 block text-sm font-medium text-[#3b3532]">Harga tambahan (rupiah)</label>
                     <input id="extra_price" name="extra_price" type="number" min="0" value="{{ old('extra_price', $item->extra_price ?? 0) }}" required
                         class="w-full rounded-xl border border-[#e2d9d0] bg-[#fcfaf8] px-4 py-3 text-sm font-semibold tabular-nums outline-none transition focus:border-[#762b36] focus:bg-white focus:ring-4 focus:ring-[#762b36]/10">
+                </div>
+            @endif
+            @if ($type === 'variants')
+                <div>
+                    <label for="image" class="mb-1.5 block text-sm font-medium text-[#3b3532]">Foto Menu</label>
+                    @if ($item->image_path)
+                        <img src="{{ asset('storage/'.$item->image_path) }}" alt="Foto {{ $item->name }}" class="mb-3 h-40 w-full rounded-2xl object-cover">
+                    @endif
+                    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"
+                        class="w-full rounded-xl border border-[#e2d9d0] bg-[#fcfaf8] px-4 py-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#762b36] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">
+                    <p class="mt-1 text-xs text-[#6d645f]">Format JPG, PNG, atau WEBP. Maksimal 3 MB.</p>
                 </div>
             @endif
             <div>
