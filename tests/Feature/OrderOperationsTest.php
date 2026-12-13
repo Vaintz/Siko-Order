@@ -41,6 +41,11 @@ class OrderOperationsTest extends TestCase
             ->assertStatus(422);
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_PENDING, 'payment_status' => Order::PAYMENT_UNPAID]);
 
+        $this->post(route('orders.status', [$order, Order::STATUS_CONFIRMED]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_CONFIRMED, 'payment_status' => Order::PAYMENT_UNPAID]);
+
         $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))
             ->assertRedirect()
             ->assertSessionHasNoErrors();
