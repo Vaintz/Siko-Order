@@ -4,9 +4,6 @@
 
 @section('content')
 <div class="mx-auto max-w-2xl">
-    <a href="{{ route('cart.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#762b36] hover:underline">
-        <span>←</span><span>Kembali ke keranjang</span>
-    </a>
     <div class="mt-4 overflow-hidden rounded-3xl border border-[#ebe3db] bg-white shadow-sm">
         <div class="border-b border-[#f0e9e2] bg-[#fcfaf8] px-6 py-5 sm:px-8">
             <p class="text-xs font-semibold uppercase tracking-widest text-[#762b36]">Langkah 2 dari 2</p>
@@ -48,6 +45,7 @@
                     </label>
                 </div>
             </fieldset>
+            <a href="{{ route('cart.index') }}" class="block w-full rounded-xl border border-[#762b36] bg-white px-5 py-3 text-center text-sm font-semibold text-[#762b36] shadow-sm transition hover:bg-[#fdf4f3]">Kembali ke Keranjang</a>
             <button class="w-full rounded-xl bg-[#762b36] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5e202a] focus:outline-none focus:ring-4 focus:ring-[#762b36]/20">Buat Pesanan Sekarang</button>
         </form>
     </div>
