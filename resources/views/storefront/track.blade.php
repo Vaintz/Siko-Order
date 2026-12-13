@@ -45,6 +45,13 @@
                 <div><p class="text-xs font-medium text-[#6d645f]">Total pembayaran</p><p class="mt-1 text-lg font-bold text-[#762b36] tabular-nums">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p></div>
             </div>
 
+            @if ($order->payment_method === 'cash_kasir')
+                <div class="mt-6 rounded-2xl border border-[#e7d8b8] bg-[#fff9eb] p-4 text-sm text-[#72531d]">
+                    <p class="font-bold">Pesanan langsung diproses</p>
+                    <p class="mt-1">Kami mulai menyiapkan pesanan tanpa menunggu pembayaran. Silakan bayar tunai atau QRIS di kasir saat mengambil pesanan.</p>
+                </div>
+            @endif
+
             @if ($order->payment_method === 'qris_app')
                 <section class="mt-6 rounded-2xl border border-[#ebe3db] bg-[#fcfaf8] p-5 sm:p-6">
                     <h2 class="text-base font-bold">Pembayaran QRIS</h2>
@@ -96,6 +103,9 @@
                 <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
                     <p class="text-lg font-bold text-emerald-800">Pesanan {{ $order->queue_number }} siap diambil</p>
                     <p class="mt-1 text-sm text-emerald-700">Silakan tunjukkan nomor antrean ini kepada kasir saat mengambil pesanan.</p>
+                    @if ($order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid')
+                        <p class="mt-2 text-sm font-semibold text-emerald-800">Selesaikan pembayaran di kasir sebelum mengambil pesanan.</p>
+                    @endif
                 </div>
             @elseif ($order->order_status === 'completed')
                 <div class="mt-6 rounded-2xl border border-[#ebe3db] bg-[#faf7f3] p-5 text-center">
