@@ -28,6 +28,9 @@
             <div class="space-y-4">
                 @foreach ($rows as $row)
                     <article class="rounded-2xl border border-[#ebe3db] bg-white p-5 shadow-xs transition hover:border-[#d9cec4]">
+                        @if ($row['variant']->image_path)
+                            <img src="{{ asset('storage/'.$row['variant']->image_path) }}" alt="{{ $row['variant']->name }}" class="mb-4 h-36 w-full rounded-xl object-cover">
+                        @endif
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <h2 class="text-lg font-bold text-[#1e1918]">{{ $row['variant']->name }}</h2>
