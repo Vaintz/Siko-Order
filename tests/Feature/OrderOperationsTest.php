@@ -17,7 +17,7 @@ class OrderOperationsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_cashier_confirms_counter_order_before_cooking_and_confirms_payment_when_ready(): void
+    public function test_cashier_starts_counter_order_cooking_directly_and_confirms_payment_when_ready(): void
     {
         Mail::fake();
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
@@ -40,11 +40,6 @@ class OrderOperationsTest extends TestCase
         $this->actingAs($cashier)->post(route('orders.confirm-payment', $order), ['counter_payment_method' => Order::PAYMENT_CASH_KASIR])
             ->assertStatus(422);
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_PENDING, 'payment_status' => Order::PAYMENT_UNPAID]);
-
-        $this->post(route('orders.status', [$order, Order::STATUS_CONFIRMED]))
-            ->assertRedirect()
-            ->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_CONFIRMED, 'payment_status' => Order::PAYMENT_UNPAID]);
 
         $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))
             ->assertRedirect()
