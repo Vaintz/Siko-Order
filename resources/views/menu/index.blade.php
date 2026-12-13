@@ -30,6 +30,9 @@
     <div class="divide-y divide-[#f2ebe4]">
         @forelse ($section['items'] as $item)
             <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition hover:bg-[#fcfaf8]">
+                @if ($section['type'] === 'variants' && $item->image_path)
+                    <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}" class="h-16 w-20 rounded-xl object-cover">
+                @endif
                 <div>
                     <p class="font-semibold text-[#1e1918]">{{ $item->name }}</p>
                     @if ($section['type'] === 'variants' && $item->description)
