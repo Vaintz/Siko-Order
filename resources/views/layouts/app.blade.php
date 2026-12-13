@@ -24,10 +24,8 @@
                 @if (auth()->user()->isAdmin())
                     @php
                         $opsActive = request()->routeIs('dashboard', 'pos.*', 'orders.*');
-                        $menuActive = request()->routeIs('menu.*', 'variants.*', 'levels.*', 'toppings.*');
-                        $reportActive = request()->routeIs('reports.*', 'staff.*');
                     @endphp
-                    <details class="group rounded-xl" @if ($opsActive || (! $menuActive && ! $reportActive && ! request()->routeIs('profile.*'))) open @endif>
+                    <details class="group rounded-xl" @if ($opsActive || request()->routeIs('menu.*', 'reports.*', 'staff.*', 'variants.*', 'levels.*', 'toppings.*') && ! request()->routeIs('profile.*')) open @endif>
                         <summary class="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 font-semibold text-[#1e1918] transition hover:bg-[#faf7f3]">
                             <span class="flex items-center gap-2.5">
                                 <svg class="h-4 w-4 text-[#762b36]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -41,34 +39,18 @@
                             <a href="{{ route('orders.index') }}" class="block rounded-lg px-3 py-2 transition {{ request()->routeIs('orders.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'text-[#4a433f] hover:bg-[#faf7f3] hover:text-[#762b36]' }}">Daftar Pesanan</a>
                         </div>
                     </details>
-                    <details class="group rounded-xl" @if ($menuActive) open @endif>
-                        <summary class="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 font-semibold text-[#1e1918] transition hover:bg-[#faf7f3]">
-                            <span class="flex items-center gap-2.5">
-                                <svg class="h-4 w-4 text-[#762b36]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                                <span>Kelola Menu</span>
-                            </span>
-                            <svg class="h-4 w-4 text-[#8c827b] transition-transform duration-150 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                        </summary>
-                        <div class="mt-1 space-y-1 border-l-2 border-[#f0e9e2] ml-4 pl-3">
-                            <a href="{{ route('menu.index') }}" class="block rounded-lg px-3 py-2 transition {{ request()->routeIs('menu.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'text-[#4a433f] hover:bg-[#faf7f3] hover:text-[#762b36]' }}">Daftar Menu</a>
-                            <a href="{{ route('variants.index') }}" class="block rounded-lg px-3 py-2 transition {{ request()->routeIs('variants.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'text-[#4a433f] hover:bg-[#faf7f3] hover:text-[#762b36]' }}">Varian</a>
-                            <a href="{{ route('levels.index') }}" class="block rounded-lg px-3 py-2 transition {{ request()->routeIs('levels.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'text-[#4a433f] hover:bg-[#faf7f3] hover:text-[#762b36]' }}">Level Pedas</a>
-                            <a href="{{ route('toppings.index') }}" class="block rounded-lg px-3 py-2 transition {{ request()->routeIs('toppings.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'text-[#4a433f] hover:bg-[#faf7f3] hover:text-[#762b36]' }}">Topping</a>
-                        </div>
-                    </details>
-                    <details class="group rounded-xl" @if ($reportActive) open @endif>
-                        <summary class="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 font-semibold text-[#1e1918] transition hover:bg-[#faf7f3]">
-                            <span class="flex items-center gap-2.5">
-                                <svg class="h-4 w-4 text-[#762b36]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                                <span>Laporan</span>
-                            </span>
-                            <svg class="h-4 w-4 text-[#8c827b] transition-transform duration-150 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                        </summary>
-                        <div class="mt-1 space-y-1 border-l-2 border-[#f0e9e2] ml-4 pl-3">
-                            <a href="{{ route('reports.sales') }}" class="block rounded-lg px-3 py-2 transition {{ request()->routeIs('reports.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'text-[#4a433f] hover:bg-[#faf7f3] hover:text-[#762b36]' }}">Laporan Penjualan</a>
-                            <a href="{{ route('staff.index') }}" class="block rounded-lg px-3 py-2 transition {{ request()->routeIs('staff.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'text-[#4a433f] hover:bg-[#faf7f3] hover:text-[#762b36]' }}">Manajemen Kasir</a>
-                        </div>
-                    </details>
+                    <a href="{{ route('menu.index') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('menu.*', 'variants.*', 'levels.*', 'toppings.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'font-semibold text-[#1e1918] hover:bg-[#faf7f3]' }}">
+                        <svg class="h-4 w-4 {{ request()->routeIs('menu.*', 'variants.*', 'levels.*', 'toppings.*') ? 'text-white' : 'text-[#762b36]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>Daftar Menu</span>
+                    </a>
+                    <a href="{{ route('reports.sales') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('reports.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'font-semibold text-[#1e1918] hover:bg-[#faf7f3]' }}">
+                        <svg class="h-4 w-4 {{ request()->routeIs('reports.*') ? 'text-white' : 'text-[#762b36]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span>Laporan Penjualan</span>
+                    </a>
+                    <a href="{{ route('staff.index') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('staff.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'font-semibold text-[#1e1918] hover:bg-[#faf7f3]' }}">
+                        <svg class="h-4 w-4 {{ request()->routeIs('staff.*') ? 'text-white' : 'text-[#762b36]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <span>Manajemen Kasir</span>
+                    </a>
                     <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('profile.*') ? 'bg-[#762b36] font-semibold text-white shadow-sm' : 'font-semibold text-[#1e1918] hover:bg-[#faf7f3]' }}">
                         <svg class="h-4 w-4 {{ request()->routeIs('profile.*') ? 'text-white' : 'text-[#762b36]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                         <span>Profil / Ganti Password</span>
