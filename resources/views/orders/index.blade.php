@@ -28,7 +28,7 @@
                     <td class="px-5 py-3.5 font-medium text-[#1e1918]">{{ $order->customer_name }}</td>
                     <td class="px-5 py-3.5">
                         <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $order->order_status === 'completed' ? 'bg-emerald-50 text-emerald-700' : ($order->order_status === 'ready' ? 'bg-sky-50 text-sky-700' : ($order->order_status === 'cooking' ? 'bg-amber-50 text-amber-700' : 'bg-[#fdf4f3] text-[#762b36]')) }}">
-                            {{ ['pending' => 'Menunggu', 'cooking' => 'Dimasak', 'ready' => 'Siap diambil', 'completed' => 'Selesai'][$order->order_status] ?? $order->order_status }}
+                            {{ ['pending' => 'Menunggu konfirmasi', 'confirmed' => 'Dikonfirmasi', 'cooking' => 'Dimasak', 'ready' => 'Siap diambil', 'completed' => 'Selesai'][$order->order_status] ?? $order->order_status }}
                         </span>
                     </td>
                     <td class="px-5 py-3.5">
