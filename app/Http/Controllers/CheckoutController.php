@@ -86,7 +86,7 @@ class CheckoutController extends Controller
                 'customer_email' => $data['customer_email'],
                 'payment_method' => $data['payment_method'],
                 'payment_status' => Order::PAYMENT_UNPAID,
-                'order_status' => Order::STATUS_PENDING,
+                'order_status' => $data['payment_method'] === Order::PAYMENT_CASH_KASIR ? Order::STATUS_COOKING : Order::STATUS_PENDING,
                 'total_amount' => $total,
             ]);
             $order->items()->createMany($items);
