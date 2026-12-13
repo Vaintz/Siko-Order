@@ -33,17 +33,19 @@ class OrderOperationsController extends Controller
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $this->ensureOrderAccess($lockedOrder);
             $canConfirmCounterPayment = $lockedOrder->payment_method === Order::PAYMENT_CASH_KASIR
-                && in_array($lockedOrder->order_status, [Order::STATUS_PENDING, Order::STATUS_COOKING, Order::STATUS_READY], true);
-            abort_unless($lockedOrder->order_status === Order::STATUS_PENDING || $canConfirmCounterPayment, 422, 'Pembayaran hanya dapat dikonfirmasi untuk pesanan yang masih aktif.');
+                && $lockedOrder->order_status === Order::STATUS_READY;
+            $canConfirmOnlinePayment = $lockedOrder->payment_method === Order::PAYMENT_QRIS_APP
+                && $lockedOrder->order_status === Order::STATUS_PENDING;
+            abort_unless($canConfirmCounterPayment || $canConfirmOnlinePayment, 422, 'Pembayaran hanya dapat dikonfirmasi pada tahap yang sesuai. Bayar di Kasir dikonfirmasi saat pesanan siap diambil.');
             abort_if($lockedOrder->payment_status === Order::PAYMENT_PAID, 422, 'Pembayaran pesanan ini sudah dikonfirmasi.');
-            if ($lockedOrder->payment_method === Order::PAYMENT_CASH_KASIR && ! isset($data['counter_payment_method'])) {
+            if ($canConfirmCounterPayment && ! isset($data['counter_payment_method'])) {
                 throw ValidationException::withMessages(['counter_payment_method' => 'Pilih tunai atau QRIS untuk mencatat pembayaran di kasir.']);
             }
             if ($lockedOrder->payment_method === Order::PAYMENT_QRIS_APP && ($lockedOrder->payment_status !== Order::PAYMENT_WAITING_VERIFICATION || ! $lockedOrder->payment_proof)) {
                 abort(422, 'Bukti pembayaran QRIS harus diterima sebelum dikonfirmasi.');
             }
             $paymentMethod = $lockedOrder->payment_method;
-            if ($paymentMethod === Order::PAYMENT_CASH_KASIR && isset($data['counter_payment_method'])) {
+            if ($canConfirmCounterPayment && isset($data['counter_payment_method'])) {
                 $paymentMethod = $data['counter_payment_method'];
             }
 
