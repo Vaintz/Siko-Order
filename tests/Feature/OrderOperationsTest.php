@@ -17,13 +17,14 @@ class OrderOperationsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_cashier_can_confirm_payment_and_move_order_through_each_stage(): void
+    public function test_cashier_confirms_counter_order_before_cooking_and_confirms_payment_when_ready(): void
     {
         Mail::fake();
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
             'payment_status' => Order::PAYMENT_UNPAID,
+            'order_status' => Order::STATUS_PENDING,
             'user_id' => null,
             'order_source' => Order::SOURCE_WEB,
         ]);
@@ -37,21 +38,30 @@ class OrderOperationsTest extends TestCase
         ]);
 
         $this->actingAs($cashier)->post(route('orders.confirm-payment', $order), ['counter_payment_method' => Order::PAYMENT_CASH_KASIR])
+            ->assertStatus(422);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_PENDING, 'payment_status' => Order::PAYMENT_UNPAID]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING, 'payment_status' => Order::PAYMENT_UNPAID]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_READY]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_READY, 'payment_status' => Order::PAYMENT_UNPAID]);
+        Mail::assertSent(OrderReadyMail::class, fn (OrderReadyMail $mail) => $mail->hasTo($order->customer_email)
+            && str_contains($mail->render(), 'BELUM DIBAYAR'));
+
+        $this->post(route('orders.confirm-payment', $order), ['counter_payment_method' => Order::PAYMENT_CASH_KASIR])
             ->assertRedirect()
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('print_kitchen_url', route('orders.print-kitchen', $order))
-            ->assertSessionHas('print_kitchen_queue', $order->queue_number);
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID, 'user_id' => $cashier->id]);
+            ->assertSessionHas('print_kitchen_url', route('orders.print-kitchen', $order));
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_READY, 'payment_status' => Order::PAYMENT_PAID, 'user_id' => $cashier->id]);
         Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email)
             && str_contains($mail->render(), 'PEMBAYARAN DI KASIR'));
         $this->assertNotNull($order->fresh()->receipt_sent_at);
 
-        $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))->assertRedirect();
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING]);
-
-        $this->post(route('orders.status', [$order, Order::STATUS_READY]))->assertRedirect();
-        Mail::assertSent(OrderReadyMail::class, fn (OrderReadyMail $mail) => $mail->hasTo($order->customer_email)
-            && str_contains($mail->render(), 'BELUM DIBAYAR'));
         $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))->assertRedirect();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
     }
@@ -63,6 +73,7 @@ class OrderOperationsTest extends TestCase
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
             'payment_status' => Order::PAYMENT_UNPAID,
+            'order_status' => Order::STATUS_READY,
             'user_id' => null,
             'order_source' => Order::SOURCE_WEB,
         ]);
@@ -125,6 +136,7 @@ class OrderOperationsTest extends TestCase
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
             'payment_status' => Order::PAYMENT_UNPAID,
+            'order_status' => Order::STATUS_READY,
             'user_id' => null,
             'order_source' => Order::SOURCE_WEB,
         ]);
