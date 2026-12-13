@@ -42,14 +42,16 @@ class OrderOperationsTest extends TestCase
             ->assertSessionHas('print_kitchen_url', route('orders.print-kitchen', $order))
             ->assertSessionHas('print_kitchen_queue', $order->queue_number);
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID, 'user_id' => $cashier->id]);
-        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email));
+        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email)
+            && str_contains($mail->render(), 'PEMBAYARAN DI KASIR'));
         $this->assertNotNull($order->fresh()->receipt_sent_at);
 
         $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))->assertRedirect();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING]);
 
         $this->post(route('orders.status', [$order, Order::STATUS_READY]))->assertRedirect();
-        Mail::assertSent(OrderReadyMail::class, fn (OrderReadyMail $mail) => $mail->hasTo($order->customer_email));
+        Mail::assertSent(OrderReadyMail::class, fn (OrderReadyMail $mail) => $mail->hasTo($order->customer_email)
+            && str_contains($mail->render(), 'BELUM DIBAYAR'));
         $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))->assertRedirect();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
     }
