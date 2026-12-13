@@ -29,8 +29,16 @@
 
         @if ($order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid')
             <div class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3.5 text-amber-950">
-                <p class="text-sm font-black tracking-wide">TAGIH PEMBAYARAN SAAT PENGAMBILAN</p>
-                <p class="mt-1 text-xs font-medium">Pesanan diproses sebelum dibayar. Pastikan pembayaran diterima sebelum pesanan diserahkan.</p>
+                @if ($order->order_status === 'pending')
+                    <p class="text-sm font-black tracking-wide">MENUNGGU KONFIRMASI KASIR</p>
+                    <p class="mt-1 text-xs font-medium">Pesanan belum mulai dimasak. Kasir perlu mengonfirmasi pesanan terlebih dahulu.</p>
+                @elseif ($order->order_status === 'ready')
+                    <p class="text-sm font-black tracking-wide">TAGIH PEMBAYARAN SEBELUM DISERAHKAN</p>
+                    <p class="mt-1 text-xs font-medium">Pesanan sudah siap. Terima pembayaran tunai atau QRIS di kasir sebelum menyerahkan pesanan.</p>
+                @else
+                    <p class="text-sm font-black tracking-wide">BAYAR DI KASIR SAAT PENGAMBILAN</p>
+                    <p class="mt-1 text-xs font-medium">Pesanan sedang disiapkan. Pembayaran dilakukan saat pelanggan mengambil pesanan.</p>
+                @endif
             </div>
         @elseif ($order->payment_method === 'qris_app')
             <div class="mt-4 rounded-2xl border border-sky-200 bg-sky-50 p-3.5 text-sky-900">
@@ -78,8 +86,8 @@
                 <a href="{{ route('orders.print-bill', $order) }}" target="_blank" class="rounded-xl border {{ $order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid' ? 'border-amber-400 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-[#e2d9d0] bg-white text-[#4a433f] hover:bg-[#faf7f3]' }} px-3 py-2 text-xs font-extrabold transition">{{ $order->payment_status === 'paid' ? 'Cetak Bill' : 'Cetak Tagihan' }}</a>
             @endif
             @if ($order->payment_status !== 'paid'
-                && in_array($order->order_status, ['pending', 'cooking', 'ready'], true)
-                && ($order->payment_method === 'cash_kasir' || $order->payment_status === 'waiting_verification'))
+                && (($order->payment_method === 'cash_kasir' && $order->order_status === 'ready')
+                    || ($order->payment_method === 'qris_app' && $order->payment_status === 'waiting_verification' && $order->order_status === 'pending')))
                 <form method="POST" action="{{ route('orders.confirm-payment', $order) }}" class="flex flex-wrap items-center gap-2">
                     @csrf
                     @if ($order->payment_method === 'cash_kasir')
@@ -92,10 +100,10 @@
                     <button class="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-800">Konfirmasi bayar</button>
                 </form>
             @endif
-            @if ($order->order_status === 'pending' && $order->payment_status === 'paid')
+            @if ($order->order_status === 'pending' && ($order->payment_status === 'paid' || $order->payment_method === 'cash_kasir'))
                 <form method="POST" action="{{ route('orders.status', [$order, 'cooking']) }}">
                     @csrf
-                    <button class="rounded-xl bg-[#762b36] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5e202a]">Mulai masak</button>
+                    <button class="rounded-xl bg-[#762b36] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5e202a]">{{ $order->payment_method === 'cash_kasir' ? 'Konfirmasi & Mulai Masak' : 'Mulai masak' }}</button>
                 </form>
             @elseif ($order->order_status === 'cooking')
                 <form method="POST" action="{{ route('orders.status', [$order, 'ready']) }}">
