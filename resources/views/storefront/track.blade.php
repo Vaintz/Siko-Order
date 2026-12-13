@@ -58,7 +58,7 @@
                         <p class="mt-1">Silakan bayar tunai atau QRIS di kasir sebelum pesanan diserahkan.</p>
                     @elseif ($order->order_status !== 'completed')
                         <p class="font-bold">Pesanan sedang disiapkan</p>
-                        <p class="mt-1">Pesanan sudah dikonfirmasi dan sedang dimasak. Pembayaran dilakukan di kasir saat mengambil pesanan.</p>
+                        <p class="mt-1">Pesanan sedang dimasak. Pembayaran dilakukan di kasir saat mengambil pesanan.</p>
                     @endif
                 </div>
             @endif
