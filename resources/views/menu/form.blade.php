@@ -42,7 +42,7 @@
                 <div>
                     <label for="image" class="mb-1.5 block text-sm font-medium text-[#3b3532]">Foto Menu</label>
                     @if ($item->image_path)
-                        <img src="{{ asset('storage/'.$item->image_path) }}" alt="Foto {{ $item->name }}" class="mb-3 h-40 w-full rounded-2xl object-cover">
+                        <img src="{{ $item->image_url }}" alt="Foto {{ $item->name }}" class="mb-3 h-40 w-full rounded-2xl object-cover">
                     @endif
                     <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"
                         class="w-full rounded-xl border border-[#e2d9d0] bg-[#fcfaf8] px-4 py-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#762b36] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">
