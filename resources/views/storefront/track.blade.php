@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $steps = ['pending' => 1, 'cooking' => 2, 'ready' => 3, 'completed' => 4];
+    $steps = ['pending' => 1, 'confirmed' => 2, 'cooking' => 2, 'ready' => 3, 'completed' => 4];
     $currentStep = $steps[$order->order_status] ?? 0;
 @endphp
 <div class="mx-auto max-w-3xl">
@@ -38,12 +38,30 @@
                 <div>
                     <p class="text-xs font-medium text-[#6d645f]">Status pesanan</p>
                     <p class="mt-1 font-semibold {{ $order->order_status === 'ready' ? 'text-emerald-700' : 'text-[#1e1918]' }}">
-                        {{ ['pending' => 'Menunggu diproses', 'cooking' => 'Sedang dimasak', 'ready' => 'Siap diambil', 'completed' => 'Pesanan selesai', 'cancelled' => 'Pesanan dibatalkan'][$order->order_status] ?? $order->order_status }}
+                        {{ ['pending' => 'Menunggu', 'confirmed' => 'Sedang dimasak', 'cooking' => 'Sedang dimasak', 'ready' => 'Siap diambil', 'completed' => 'Pesanan selesai', 'cancelled' => 'Pesanan dibatalkan'][$order->order_status] ?? $order->order_status }}
                     </p>
                 </div>
                 <div><p class="text-xs font-medium text-[#6d645f]">Status pembayaran</p><p class="mt-1 font-semibold">{{ ['unpaid' => 'Belum dibayar', 'waiting_verification' => 'Menunggu verifikasi', 'paid' => 'Lunas'][$order->payment_status] ?? $order->payment_status }}</p></div>
                 <div><p class="text-xs font-medium text-[#6d645f]">Total pembayaran</p><p class="mt-1 text-lg font-bold text-[#762b36] tabular-nums">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p></div>
             </div>
+
+            @if ($order->payment_method === 'cash_kasir')
+                <div class="mt-6 rounded-2xl border border-[#e7d8b8] bg-[#fff9eb] p-4 text-sm text-[#72531d]">
+                    @if ($order->order_status === 'pending')
+                        <p class="font-bold">Pesanan menunggu</p>
+                        <p class="mt-1">Pesanan Anda sudah diterima. Kami akan mulai memasak setelah diproses oleh kasir. Pembayaran dilakukan saat mengambil pesanan.</p>
+                    @elseif ($order->order_status === 'confirmed')
+                        <p class="font-bold">Pesanan sedang dimasak</p>
+                        <p class="mt-1">Pesanan akan mulai dimasak. Pembayaran dilakukan di kasir saat mengambil pesanan.</p>
+                    @elseif ($order->order_status === 'ready')
+                        <p class="font-bold">Pesanan siap, menunggu pembayaran</p>
+                        <p class="mt-1">Silakan bayar tunai atau QRIS di kasir sebelum pesanan diserahkan.</p>
+                    @elseif ($order->order_status !== 'completed')
+                        <p class="font-bold">Pesanan sedang disiapkan</p>
+                        <p class="mt-1">Pesanan sedang dimasak. Pembayaran dilakukan di kasir saat mengambil pesanan.</p>
+                    @endif
+                </div>
+            @endif
 
             @if ($order->payment_method === 'qris_app')
                 <section class="mt-6 rounded-2xl border border-[#ebe3db] bg-[#fcfaf8] p-5 sm:p-6">
@@ -96,6 +114,9 @@
                 <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
                     <p class="text-lg font-bold text-emerald-800">Pesanan {{ $order->queue_number }} siap diambil</p>
                     <p class="mt-1 text-sm text-emerald-700">Silakan tunjukkan nomor antrean ini kepada kasir saat mengambil pesanan.</p>
+                    @if ($order->payment_method === 'cash_kasir' && $order->payment_status !== 'paid')
+                        <p class="mt-2 text-sm font-semibold text-emerald-800">Selesaikan pembayaran di kasir sebelum mengambil pesanan.</p>
+                    @endif
                 </div>
             @elseif ($order->order_status === 'completed')
                 <div class="mt-6 rounded-2xl border border-[#ebe3db] bg-[#faf7f3] p-5 text-center">

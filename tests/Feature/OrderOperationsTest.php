@@ -17,13 +17,14 @@ class OrderOperationsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_cashier_can_confirm_payment_and_move_order_through_each_stage(): void
+    public function test_cashier_starts_counter_order_cooking_directly_and_confirms_payment_when_ready(): void
     {
         Mail::fake();
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
             'payment_status' => Order::PAYMENT_UNPAID,
+            'order_status' => Order::STATUS_PENDING,
             'user_id' => null,
             'order_source' => Order::SOURCE_WEB,
         ]);
@@ -37,19 +38,30 @@ class OrderOperationsTest extends TestCase
         ]);
 
         $this->actingAs($cashier)->post(route('orders.confirm-payment', $order), ['counter_payment_method' => Order::PAYMENT_CASH_KASIR])
+            ->assertStatus(422);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_PENDING, 'payment_status' => Order::PAYMENT_UNPAID]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING, 'payment_status' => Order::PAYMENT_UNPAID]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_READY]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_READY, 'payment_status' => Order::PAYMENT_UNPAID]);
+        Mail::assertSent(OrderReadyMail::class, fn (OrderReadyMail $mail) => $mail->hasTo($order->customer_email)
+            && str_contains($mail->render(), 'BELUM DIBAYAR'));
+
+        $this->post(route('orders.confirm-payment', $order), ['counter_payment_method' => Order::PAYMENT_CASH_KASIR])
             ->assertRedirect()
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('print_kitchen_url', route('orders.print-kitchen', $order))
-            ->assertSessionHas('print_kitchen_queue', $order->queue_number);
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => Order::PAYMENT_PAID, 'user_id' => $cashier->id]);
-        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email));
+            ->assertSessionHas('print_kitchen_url', route('orders.print-kitchen', $order));
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_READY, 'payment_status' => Order::PAYMENT_PAID, 'user_id' => $cashier->id]);
+        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo($order->customer_email)
+            && str_contains($mail->render(), 'PEMBAYARAN DI KASIR'));
         $this->assertNotNull($order->fresh()->receipt_sent_at);
 
-        $this->post(route('orders.status', [$order, Order::STATUS_COOKING]))->assertRedirect();
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COOKING]);
-
-        $this->post(route('orders.status', [$order, Order::STATUS_READY]))->assertRedirect();
-        Mail::assertSent(OrderReadyMail::class, fn (OrderReadyMail $mail) => $mail->hasTo($order->customer_email));
         $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))->assertRedirect();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
     }
@@ -61,6 +73,7 @@ class OrderOperationsTest extends TestCase
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
             'payment_status' => Order::PAYMENT_UNPAID,
+            'order_status' => Order::STATUS_READY,
             'user_id' => null,
             'order_source' => Order::SOURCE_WEB,
         ]);
@@ -77,6 +90,45 @@ class OrderOperationsTest extends TestCase
         ]);
     }
 
+    public function test_cash_at_counter_order_can_be_prepared_before_payment_and_paid_at_pickup(): void
+    {
+        Mail::fake();
+        $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
+        $order = Order::factory()->create([
+            'payment_method' => Order::PAYMENT_CASH_KASIR,
+            'payment_status' => Order::PAYMENT_UNPAID,
+            'order_status' => Order::STATUS_COOKING,
+            'user_id' => null,
+            'order_source' => Order::SOURCE_WEB,
+        ]);
+
+        $this->actingAs($cashier)
+            ->post(route('orders.status', [$order, Order::STATUS_READY]))
+            ->assertRedirect();
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'order_status' => Order::STATUS_READY,
+            'payment_status' => Order::PAYMENT_UNPAID,
+        ]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))
+            ->assertSessionHasErrors('payment');
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_READY]);
+
+        $this->post(route('orders.confirm-payment', $order), [
+            'counter_payment_method' => Order::PAYMENT_CASH_KASIR,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'order_status' => Order::STATUS_READY,
+            'payment_status' => Order::PAYMENT_PAID,
+        ]);
+
+        $this->post(route('orders.status', [$order, Order::STATUS_COMPLETED]))->assertRedirect();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'order_status' => Order::STATUS_COMPLETED]);
+    }
+
     public function test_payment_confirmation_cannot_be_processed_twice(): void
     {
         Mail::fake();
@@ -84,6 +136,7 @@ class OrderOperationsTest extends TestCase
         $order = Order::factory()->create([
             'payment_method' => Order::PAYMENT_CASH_KASIR,
             'payment_status' => Order::PAYMENT_UNPAID,
+            'order_status' => Order::STATUS_READY,
             'user_id' => null,
             'order_source' => Order::SOURCE_WEB,
         ]);
@@ -170,7 +223,7 @@ class OrderOperationsTest extends TestCase
             ->assertOk()->assertSee('MS-201')->assertDontSee('MS-202');
     }
 
-    public function test_sidebar_shows_grouped_menus_for_admin_and_simplified_menus_for_cashier(): void
+    public function test_sidebar_shows_revised_admin_menus_and_simplified_menus_for_cashier(): void
     {
         $admin = User::factory()->admin()->create();
         $cashier = User::factory()->create(['role' => User::ROLE_KASIR]);
@@ -178,8 +231,9 @@ class OrderOperationsTest extends TestCase
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Operasional')
-            ->assertSee('Kelola Menu')
-            ->assertSee('Laporan');
+            ->assertSee('Daftar Menu')
+            ->assertSee('Laporan Penjualan')
+            ->assertSee('Manajemen Kasir');
 
         $this->actingAs($cashier)->get(route('dashboard'))
             ->assertOk()
@@ -187,7 +241,8 @@ class OrderOperationsTest extends TestCase
             ->assertSee('POS Kasir')
             ->assertSee('Daftar Pesanan')
             ->assertSee('Profil / Ganti Password')
-            ->assertDontSee('Kelola Menu')
-            ->assertDontSee('Laporan Penjualan');
+            ->assertDontSee('Daftar Menu')
+            ->assertDontSee('Laporan Penjualan')
+            ->assertDontSee('Manajemen Kasir');
     }
 }

@@ -4,9 +4,6 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
-    <a href="{{ route('storefront.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#762b36] hover:underline">
-        <span>←</span><span>Kembali ke menu</span>
-    </a>
     <div class="mt-4 flex flex-wrap items-end justify-between gap-2">
         <div>
             <p class="text-xs font-semibold uppercase tracking-widest text-[#762b36]">Langkah 1 dari 2</p>
@@ -31,6 +28,9 @@
             <div class="space-y-4">
                 @foreach ($rows as $row)
                     <article class="rounded-2xl border border-[#ebe3db] bg-white p-5 shadow-xs transition hover:border-[#d9cec4]">
+                        @if ($row['variant']->image_path)
+                            <img src="{{ asset('storage/'.$row['variant']->image_path) }}" alt="{{ $row['variant']->name }}" class="mb-4 h-36 w-full rounded-xl object-cover">
+                        @endif
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <h2 class="text-lg font-bold text-[#1e1918]">{{ $row['variant']->name }}</h2>
@@ -69,7 +69,8 @@
                     <span class="text-sm font-semibold text-[#4a433f]">Total Bayar</span>
                     <span class="text-2xl font-bold text-[#762b36] tabular-nums">Rp{{ number_format($total, 0, ',', '.') }}</span>
                 </div>
-                <a href="{{ route('checkout.create') }}" class="mt-6 block w-full rounded-xl bg-[#762b36] px-5 py-3.5 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-[#5e202a]">Lanjut Checkout</a>
+                <a href="{{ route('storefront.index') }}" class="mt-6 block w-full rounded-xl border border-[#762b36] bg-white px-5 py-3 text-center text-sm font-semibold text-[#762b36] shadow-sm transition hover:bg-[#fdf4f3]">Tambah Pesanan</a>
+                <a href="{{ route('checkout.create') }}" class="mt-3 block w-full rounded-xl bg-[#762b36] px-5 py-3.5 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-[#5e202a]">Lanjut Checkout</a>
             </aside>
         </div>
     @endif

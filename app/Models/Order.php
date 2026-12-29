@@ -31,6 +31,8 @@ class Order extends Model
 
     public const STATUS_PENDING = 'pending';
 
+    public const STATUS_CONFIRMED = 'confirmed';
+
     public const STATUS_COOKING = 'cooking';
 
     public const STATUS_READY = 'ready';
