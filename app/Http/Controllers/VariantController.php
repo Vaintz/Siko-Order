@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Variant;
+use App\Services\CloudinaryImageStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
 
 class VariantController extends Controller
 {
@@ -30,11 +30,15 @@ class VariantController extends Controller
         return view('menu.form', ['type' => 'variants', 'title' => 'Tambah Varian Mie', 'item' => new Variant]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, CloudinaryImageStorage $images): RedirectResponse
     {
         $this->authorizeAdmin();
         $data = $this->validated($request);
-        if ($request->hasFile('image')) $data['image_path'] = $request->file('image')->store('menu', 'public');
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $images->upload($request->file('image'));
+        }
+
         Variant::create($data);
 
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil ditambahkan.');
@@ -47,24 +51,28 @@ class VariantController extends Controller
         return view('menu.form', ['type' => 'variants', 'title' => 'Edit Varian Mie', 'item' => $variant]);
     }
 
-    public function update(Request $request, Variant $variant): RedirectResponse
+    public function update(Request $request, Variant $variant, CloudinaryImageStorage $images): RedirectResponse
     {
         $this->authorizeAdmin();
         $data = $this->validated($request, $variant);
+
         if ($request->hasFile('image')) {
-            if ($variant->image_path) Storage::disk('public')->delete($variant->image_path);
-            $data['image_path'] = $request->file('image')->store('menu', 'public');
+            $newImagePath = $images->upload($request->file('image'));
+            $images->delete($variant->image_path);
+            $data['image_path'] = $newImagePath;
         }
+
         $variant->update($data);
 
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil diperbarui.');
     }
 
-    public function destroy(Variant $variant): RedirectResponse
+    public function destroy(Variant $variant, CloudinaryImageStorage $images): RedirectResponse
     {
         $this->authorizeAdmin();
         abort_if($variant->orderItems()->exists(), 422, 'Varian sudah digunakan pada pesanan dan tidak dapat dihapus.');
-        if ($variant->image_path) Storage::disk('public')->delete($variant->image_path);
+
+        $images->delete($variant->image_path);
         $variant->delete();
 
         return redirect()->route('menu.index')->with('success', 'Varian mie berhasil dihapus.');
