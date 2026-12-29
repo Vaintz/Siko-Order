@@ -58,14 +58,17 @@
                             class="w-full rounded-xl border border-[#ddd4ce] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#aaa09a] focus:border-[#762b36] focus:ring-4 focus:ring-[#762b36]/10"
                         >
                     </div>
-                    <label class="flex cursor-pointer items-center gap-2 text-sm text-[#746b67]">
+                    <label class="group flex cursor-pointer items-center gap-2.5 text-sm text-[#746b67]">
                         <input
                             type="checkbox"
                             name="remember"
                             value="1"
-                            class="rounded border-[#cfc4bd] text-[#762b36] focus:ring-[#762b36]"
+                            class="peer sr-only"
                         >
-                        Ingat saya
+                        <span class="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md border-2 border-[#cfc4bd] bg-white text-white transition-all duration-150 group-hover:border-[#762b36]/60 peer-checked:border-[#762b36] peer-checked:bg-[#762b36] peer-focus-visible:ring-4 peer-focus-visible:ring-[#762b36]/15 peer-checked:[&>svg]:scale-100 peer-checked:[&>svg]:opacity-100">
+                            <svg class="h-3 w-3 scale-75 opacity-0 transition-all duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <span class="select-none group-has-checked:font-medium group-has-checked:text-[#1e1918]">Ingat saya</span>
                     </label>
                     <button
                         type="submit"
