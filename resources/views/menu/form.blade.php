@@ -51,7 +51,7 @@
             @endif
             <div>
                 <label for="is_available" class="mb-1.5 block text-sm font-medium text-[#3b3532]">Ketersediaan</label>
-                <select id="is_available" name="is_available" class="w-full rounded-xl border border-[#e2d9d0] bg-[#fcfaf8] px-4 py-3 text-sm outline-none focus:border-[#762b36] focus:bg-white">
+                <select id="is_available" name="is_available" class="siko-select w-full rounded-xl border border-[#e2d9d0] bg-[#fcfaf8] px-4 py-3 text-sm font-medium outline-none transition focus:border-[#762b36] focus:bg-white focus:ring-4 focus:ring-[#762b36]/10">
                     <option value="1" @selected((string) old('is_available', $item->exists ? (int) $item->is_available : 1) === '1')>Tersedia</option>
                     <option value="0" @selected((string) old('is_available', $item->exists ? (int) $item->is_available : 1) === '0')>Habis</option>
                 </select>
