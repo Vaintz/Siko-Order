@@ -33,7 +33,7 @@
                 <div class="flex min-w-0 flex-1 items-center gap-3">
                     @if ($section['type'] === 'variants')
                         @if ($item->image_path)
-                            <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}" class="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-[#ebe3db]">
+                            <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-[#ebe3db]">
                         @else
                             <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#f8eeeb] text-[10px] font-semibold uppercase tracking-wide text-[#9b6870]">Mie Siko</div>
                         @endif
