@@ -48,7 +48,7 @@
                     <article data-menu-card data-base-price="{{ $variant->base_price }}" class="group/card flex flex-col rounded-3xl border border-[#ebe3db] bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#dfd4c8] hover:shadow-md">
                         <div class="relative h-52 overflow-hidden rounded-t-3xl bg-gradient-to-br from-[#f4e7e3] via-[#f7ede9] to-[#efe2dc]">
                             @if ($variant->image_path)
-                                <img src="{{ asset('storage/'.$variant->image_path) }}" alt="{{ $variant->name }}" class="h-full w-full object-cover transition duration-500 group-hover/card:scale-105">
+                                <img src="{{ $variant->image_url }}" alt="{{ $variant->name }}" class="h-full w-full object-cover transition duration-500 group-hover/card:scale-105">
                                 <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"></div>
                             @else
                                 <div class="flex h-full items-center justify-center">
