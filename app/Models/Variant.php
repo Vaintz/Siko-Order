@@ -19,6 +19,32 @@ class Variant extends Model
         return ['base_price' => 'integer', 'is_available' => 'boolean'];
     }
 
+    public function getImageUrlAttribute(): ?string
+    {
+        if (! $this->image_path) {
+            return null;
+        }
+
+        if (str_starts_with($this->image_path, 'cloudinary:')) {
+            $cloudName = config('services.cloudinary.cloud_name');
+
+            if (! $cloudName && config('services.cloudinary.url')) {
+                $cloudName = parse_url(config('services.cloudinary.url'), PHP_URL_HOST);
+            }
+
+            if ($cloudName) {
+                $publicId = substr($this->image_path, strlen('cloudinary:'));
+
+                return "https://res.cloudinary.com/{$cloudName}/image/upload/{$publicId}";
+            }
+
+            return null;
+        }
+
+        // Keep compatibility with images uploaded before Cloudinary was enabled.
+        return asset('storage/'.$this->image_path);
+    }
+
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
